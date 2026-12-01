@@ -1,0 +1,39 @@
+#!/usr/bin/env python3
+"""Sestaví index.html: vloží styly, data (záloha) a textový seznam pro vyhledávače.
+Použití:  python3 scripts/build.py
+"""
+import html, json
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+data = json.loads((ROOT / "data" / "cases.json").read_text(encoding="utf-8"))
+T = {"video", "audio", "voice", "image", "avatar", "network"}
+P = {"attack", "campaign", "suppression", "fraud", "parody"}
+A = {"party", "individual", "unknown", "foreign"}
+ids = set()
+for c in data["cases"]:
+    for k in ("id", "date", "country", "type", "purpose", "actor", "certainty", "election", "name", "summary", "sources"):
+        assert k in c, f"{c.get('id')}: chybí {k}"
+    assert c["type"] in T and c["purpose"] in P and c["actor"] in A and c["certainty"] in {"confirmed", "reported"}, c["id"]
+    assert c["id"] not in ids, c["id"]; ids.add(c["id"])
+    for k in ("election", "name", "summary"):
+        assert c[k].get("cs") and c[k].get("en"), f"{c['id']}: {k} cs/en"
+    if c["actor"] == "foreign":
+        assert c.get("foreign"), f"{c['id']}: chybí foreign"
+
+e = html.escape
+noscript = "<h1>AI a demokracie</h1><ul>" + "".join(
+    f"<li><b>{e(c['name']['cs'])}</b> ({c['date']}, {e(c['election']['cs'])}): {e(c['summary']['cs'])}</li>"
+    for c in sorted(data["cases"], key=lambda c: c["date"], reverse=True)) + "</ul>"
+page = (ROOT / "src" / "template.html").read_text(encoding="utf-8")
+rep = {
+    "/*__CSS__*/": (ROOT / "src" / "base.css").read_text(encoding="utf-8"),
+    "/*__ISO__*/": (ROOT / "src" / "iso.js").read_text(encoding="utf-8"),
+    "/*__CASES__*/": json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/"),
+    "/*__NOSCRIPT__*/": noscript,
+}
+for k, v in rep.items():
+    assert k in page, k
+    page = page.replace(k, v)
+(ROOT / "index.html").write_text(page, encoding="utf-8")
+print(f"index.html: {len(ids)} případů, data k {data['updated']}")

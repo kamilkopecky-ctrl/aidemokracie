@@ -1,0 +1,3 @@
+<FilesMatch "^backup-">
+  Require all denied
+</FilesMatch>

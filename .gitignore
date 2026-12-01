@@ -1,0 +1,5 @@
+api/config.php
+cache/*
+!cache/.htaccess
+data/backup-*.json
+data/*.tmp

@@ -1,0 +1,507 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#060c16">
+<title>AI a demokracie — deepfaky a umělá inteligence ve volbách</title>
+<meta name="description" content="Interaktivní globus a časová osa případů zneužití umělé inteligence ve volbách: deepfake videa, klonované hlasy, AI obrázky a zahraniční vměšování. Institut výzkumu a vzdělávání v oblasti digitálních technologií a kyberbezpečnosti, PdF UP Olomouc · E-Bezpečí.">
+<meta name="author" content="Institut výzkumu a vzdělávání v oblasti digitálních technologií a kyberbezpečnosti, Pedagogická fakulta Univerzity Palackého v Olomouci">
+<link rel="canonical" href="https://www.e-bezpeci.cz/aidemokracie/">
+<meta property="og:title" content="AI a demokracie">
+<meta property="og:description" content="Deepfaky, klonované hlasy a AI ve volbách po celém světě – na globu a v čase.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://unpkg.com">
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Saira:wght@400;500;600&display=swap&subset=latin-ext" rel="stylesheet">
+<style>
+/*__CSS__*/
+/* ── AI a demokracie – doplňky ── */
+:root{--accent:#c084fc;--c-video:#f472b6;--c-audio:#fb923c;--c-voice:#facc15;--c-image:#38bdf8;--c-avatar:#4ade80;--c-network:#a78bfa}
+.mark{border-color:#5b3a7a;background:linear-gradient(145deg,#2a1840,#120a1f)}
+.seg button.on{background:var(--c,var(--accent))}
+.timeline-bar{position:absolute;left:0;right:0;bottom:0;z-index:6;padding:8px 16px 10px;background:linear-gradient(0deg,#060c16f5 60%,#060c1600);display:flex;align-items:flex-end;gap:12px}
+.tl-play{width:34px;height:34px;flex:none;border:1px solid var(--line2);background:#120d22;border-radius:var(--r);cursor:pointer;font-size:12px;color:var(--text)}
+.tl-play:hover{border-color:var(--accent)}
+.tl-main{flex:1;min-width:0}
+.tl-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:11px;color:var(--muted);margin-bottom:4px}
+.tl-head b{font:700 16px var(--fd);color:var(--text);font-variant-numeric:tabular-nums}
+.tl-head .reset{border:0;background:none;color:var(--accent);font:600 10.5px var(--fd);letter-spacing:.1em;text-transform:uppercase;cursor:pointer}
+.tl-hist{display:flex;align-items:flex-end;gap:3px;height:52px;position:relative}
+.tl-col{flex:1;display:flex;flex-direction:column-reverse;cursor:pointer;height:100%;justify-content:flex-start;position:relative;opacity:.95;transition:opacity .15s}
+.tl-col span{display:block;width:100%}
+.tl-col.off{opacity:.18}
+.tl-col.sel{outline:1px solid var(--accent);outline-offset:1px}
+.tl-col:hover{opacity:1;filter:brightness(1.25)}
+.tl-col em{position:absolute;bottom:-14px;left:0;font:500 9px var(--fd);color:#6f849b;font-style:normal;white-space:nowrap}
+.tl-axis{height:14px}
+.tl-col .base{height:2px;background:#1d2c40}
+.stage .map-controls{bottom:112px}
+.stage .legend{bottom:112px}
+.legend .scale{display:flex;align-items:center;gap:6px;border-top:1px solid var(--line);padding-top:6px;font-size:10px;color:var(--muted)}
+.legend .scale i{width:70px;height:7px;background:linear-gradient(90deg,#2a1d45,#7c3aed,#e879f9)}
+.chips-row{display:flex;flex-wrap:wrap;gap:5px}
+.chips-row .lab{font:600 9.5px var(--fd);letter-spacing:.14em;text-transform:uppercase;color:#6f849b;width:100%;margin-top:2px}
+.tbadge{display:inline-flex;align-items:center;gap:5px;font:600 9.5px var(--fd);letter-spacing:.1em;text-transform:uppercase;color:var(--c)}
+.tbadge i{width:8px;height:8px;background:var(--c);border-radius:50%}
+.sister{font:600 10.5px var(--fd);letter-spacing:.12em;text-transform:uppercase;color:#ff6b78!important}
+@media(max-width:800px){.timeline-bar{padding:6px 8px 8px}.tl-hist{height:38px}.stage .map-controls{bottom:84px}#tlLabel{display:none}.tl-head{justify-content:flex-end}.tl-col em{display:none}.tl-axis{height:2px}}
+</style>
+</head>
+<body>
+<header>
+  <a class="brand" href="./">
+    <div class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="#c084fc" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/><path d="M15 5.5l2 2-2 2" stroke="#f472b6"/></svg></div>
+    <div><strong data-i="brand"></strong><small data-i="brandSub"></small></div>
+  </a>
+  <div class="kpis" id="kpis" role="group"></div>
+  <div class="hright">
+    <div class="seg" id="viewSeg"><button data-view="globe" data-i="viewGlobe"></button><button data-view="map" data-i="viewMap"></button></div>
+    <button class="hbtn" data-method data-i="methodBtn"></button>
+    <div class="seg" id="langSeg"><button data-lang="cs">CZ</button><button data-lang="en">EN</button></div>
+  </div>
+</header>
+
+<main class="app" id="app">
+  <div class="stage" id="stage">
+    <div id="globeCanvas"></div>
+    <div id="flatMap"></div>
+    <div class="ftip" id="ftip"></div>
+    <div class="regions"><div class="seg" id="regionSeg"></div></div>
+    <div class="map-controls">
+      <button class="cbtn" id="zoomIn" data-t="zoomIn">＋</button>
+      <button class="cbtn" id="zoomOut" data-t="zoomOut">−</button>
+      <button class="cbtn" id="reset" data-t="reset">⌂</button>
+      <button class="cbtn on globe-only" id="rotate" data-t="rotate">⟳</button>
+      <button class="cbtn" id="fullscreen" data-t="fullscreen">⛶</button>
+      <button class="cbtn tour" id="tour"></button>
+    </div>
+    <div class="legend panel-glass" id="legend"></div>
+    <div class="timeline-bar">
+      <button class="tl-play" id="play">▶</button>
+      <div class="tl-main">
+        <div class="tl-head"><span id="tlLabel"></span><span><b id="tlOut"></b> <button class="reset" id="tlReset" hidden></button></span></div>
+        <div class="tl-hist" id="hist"></div><div class="tl-axis"></div>
+      </div>
+    </div>
+    <div id="toast" class="toast"></div>
+  </div>
+
+  <button class="side-tab" id="sideTab">☰ <span data-i="listTitle"></span> <b id="sideTabCount"></b></button>
+
+  <aside class="side" id="side">
+    <div class="side-top"><h2 data-i="listTitle"></h2><div class="side-tools"><span class="count" id="count"></span><button class="dl" id="dlCsv" data-t="dlCsv">⬇ CSV</button><button class="dl" id="dlJson" data-t="dlJson">JSON</button><button class="side-close" id="sideClose" data-t="closePanel">✕</button></div></div>
+    <div class="chips-row" id="fType"></div>
+    <div class="chips-row" id="fPurpose"></div>
+    <div class="chips-row" id="fActor"></div>
+    <div class="search-row"><label class="search"><span>⌕</span><input id="search" type="search"></label><select class="sort" id="sort"></select></div>
+    <section class="detail cut" id="detail" aria-live="polite"></section>
+    <div class="conflict-list" id="list"></div>
+    <div class="method"><strong data-i="howTitle"></strong><span data-i="howText"></span> <button class="linkbtn" data-method data-i="methodMore"></button><div class="stamp" id="stamp"></div></div>
+    <div class="foot-data" data-i="footData"></div>
+  </aside>
+</main>
+
+<footer class="bar" id="bar"></footer>
+<noscript><div style="padding:20px;max-width:900px">/*__NOSCRIPT__*/</div></noscript>
+
+<div class="modal" id="methodModal" role="dialog" aria-modal="true"><div class="modal-box cut"><button class="x" id="methodClose">×</button><div id="methodBody"></div></div></div>
+
+<script type="application/json" id="embedded-cases">/*__CASES__*/</script>
+<script src="https://unpkg.com/globe.gl@2.45.0/dist/globe.gl.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
+<script>
+/*__ISO__*/
+/* ═════════════ NASTAVENÍ ═════════════ */
+const CONFIG={api:'api/',casesUrl:'data/cases.json',sisterUrl:'https://www.e-bezpeci.cz/atlaskonfliktu/'};
+
+/* ═════════════ TEXTY ═════════════ */
+const T={
+cs:{
+  brand:'AI a demokracie',brandSub:'Deepfaky, klonované hlasy a umělá inteligence ve volbách',methodBtn:'Metodika',methodMore:'Celá metodika →',
+  viewGlobe:'Globus',viewMap:'Mapa',listTitle:'Případy',
+  K:{total:'Případů',countries:'Zemí',video:'Deepfake videa',voice:'Hlas a audio',foreign:'Zahraniční vměšování'},
+  type:{video:'Deepfake video',audio:'Deepfake audio',voice:'Klonovaný hlas',image:'AI obrázky',avatar:'AI avatar / moderátor',network:'Síť AI účtů'},
+  purpose:{attack:'Útok na kandidáta',campaign:'Vlastní kampaň',suppression:'Odrazení od voleb',fraud:'Podvod',parody:'Parodie / satira'},
+  actor:{party:'Strana / kampaň',individual:'Jednotlivec',unknown:'Neznámý autor',foreign:'Zahraniční stát'},
+  cert:{confirmed:'Ověřeno',reported:'Hlášeno'},
+  fType:'Technika',fPurpose:'Účel',fActor:'Aktér',all:'Vše',
+  regions:{world:'Svět',europe:'Evropa',americas:'Amerika',asia:'Asie',africa:'Afrika'},
+  zoomIn:'Přiblížit',zoomOut:'Oddálit',reset:'Výchozí pohled',rotate:'Otáčení (R)',fullscreen:'Celá obrazovka',tour:'▶ Prohlídka',tourStop:'■ Zastavit',
+  dlCsv:'Stáhnout zobrazené případy jako CSV (Excel)',dlJson:'Stáhnout zobrazené případy jako JSON',closePanel:'Zavřít panel',
+  search:'Hledat zemi, politika, volby…',sort:{newest:'Nejnovější',oldest:'Nejstarší',country:'Podle země'},
+  tlLabel:'Časová osa · případy po čtvrtletích (kliknutím vyberete období)',tlUpTo:'do {d}',tlQuarter:'{q}. čtvrtletí {y}',tlAll:'Celé období',tlReset:'Zrušit výběr',
+  election:'Volby',date:'Datum',technique:'Technika',purposeL:'Účel',actorL:'Aktér',certainty:'Ověření',foreignBy:'Přisouzený původ',
+  empty:'Žádný případ neodpovídá filtru.',legendCountries:'počet případů v zemi',legendArc:'Oblouk = zahraniční vměšování (přisouzený původ → cíl)',
+  howTitle:'Jak číst mapu',howText:'Body jsou jednotlivé případy, barva značí techniku. Země jsou podbarvené podle počtu případů. Atlas zahrnuje jen případy doložené důvěryhodnými zdroji.',
+  stamp:'Data k {d} · databáze se průběžně doplňuje',
+  footData:'Zdroje: ověřovatelé faktů a média uvedená u případů; inspirace a srovnání: GMF Spitting Images, Political Deepfakes Incidents Database (Purdue), AI Incident Database, OECD AI Incidents Monitor.',
+  instName:'Institut výzkumu a vzdělávání v oblasti digitálních technologií a kyberbezpečnosti',instFaculty:'Pedagogická fakulta Univerzity Palackého v Olomouci',
+  sister:'Atlas konfliktů ↗',visits:'Návštěvy',close:'Zavřít',
+  dlErr:'Stažení se nepodařilo – v náhledu ho prohlížeč blokuje, na webu funguje.',globeErr:'Globus se nenačetl, zkontrolujte připojení k internetu.',
+  csv:['id','datum','zeme','volby','nazev','technika','ucel','akter','prisouzeny_puvod','overeni','shrnuti','zdroje'],
+},
+en:{
+  brand:'AI & Democracy',brandSub:'Deepfakes, voice clones and artificial intelligence in elections',methodBtn:'Methodology',methodMore:'Full methodology →',
+  viewGlobe:'Globe',viewMap:'Map',listTitle:'Cases',
+  K:{total:'Cases',countries:'Countries',video:'Deepfake videos',voice:'Voice & audio',foreign:'Foreign interference'},
+  type:{video:'Deepfake video',audio:'Deepfake audio',voice:'Cloned voice',image:'AI images',avatar:'AI avatar / anchor',network:'AI account network'},
+  purpose:{attack:'Attack on a candidate',campaign:'Own campaign',suppression:'Voter suppression',fraud:'Fraud',parody:'Parody / satire'},
+  actor:{party:'Party / campaign',individual:'Individual',unknown:'Unknown author',foreign:'Foreign state'},
+  cert:{confirmed:'Verified',reported:'Reported'},
+  fType:'Technique',fPurpose:'Purpose',fActor:'Actor',all:'All',
+  regions:{world:'World',europe:'Europe',americas:'Americas',asia:'Asia',africa:'Africa'},
+  zoomIn:'Zoom in',zoomOut:'Zoom out',reset:'Default view',rotate:'Rotate (R)',fullscreen:'Full screen',tour:'▶ Tour',tourStop:'■ Stop',
+  dlCsv:'Download shown cases as CSV (Excel)',dlJson:'Download shown cases as JSON',closePanel:'Close panel',
+  search:'Search country, politician, election…',sort:{newest:'Newest',oldest:'Oldest',country:'By country'},
+  tlLabel:'Timeline · cases per quarter (click to select a period)',tlUpTo:'up to {d}',tlQuarter:'Q{q} {y}',tlAll:'Whole period',tlReset:'Clear selection',
+  election:'Election',date:'Date',technique:'Technique',purposeL:'Purpose',actorL:'Actor',certainty:'Verification',foreignBy:'Attributed origin',
+  empty:'No case matches the filter.',legendCountries:'cases per country',legendArc:'Arc = foreign interference (attributed origin → target)',
+  howTitle:'How to read the map',howText:'Markers are individual cases, colour shows the technique. Countries are shaded by number of cases. Only cases documented by credible sources are included.',
+  stamp:'Data as of {d} · the database is continuously updated',
+  footData:'Sources: fact-checkers and media listed with each case; inspiration and comparison: GMF Spitting Images, Political Deepfakes Incidents Database (Purdue), AI Incident Database, OECD AI Incidents Monitor.',
+  instName:'Institute for Research and Education in Digital Technologies and Cybersecurity',instFaculty:'Faculty of Education, Palacký University Olomouc',
+  sister:'Conflict Atlas ↗',visits:'Visits',close:'Close',
+  dlErr:'Download failed – the preview blocks it; it works on the website.',globeErr:'The globe failed to load – check your internet connection.',
+  csv:['id','date','country','election','name','technique','purpose','actor','attributed_origin','verification','summary','sources'],
+}};
+const METHOD={
+cs:`<div class="eyebrow">AI a demokracie</div><h2>Metodika a sběr dat</h2>
+<p>Atlas mapuje případy, kdy byla generativní umělá inteligence použita v souvislosti s volbami nebo politickými kampaněmi: k útoku na kandidáty, k odrazení voličů, k podvodům, ale i k otevřené vlastní propagaci. Cílem je ukázat rozsah, techniky a vývoj v čase.</p>
+<h3>1. Co zařazujeme</h3>
+<ul><li>Obsah vytvořený nebo podstatně upravený pomocí AI (video, audio, klonovaný hlas, obrázky, syntetičtí moderátoři, sítě účtů s AI obsahem),</li>
+<li>který se týká voleb, kandidátů, stran nebo volebního procesu a zasáhl veřejnost (šířil se, byl odvysílán nebo použit v kampani),</li>
+<li>a je doložen alespoň jedním důvěryhodným zdrojem (ověřovatel faktů, renomované médium, úřad, výzkumná instituce).</li></ul>
+<p>Nezařazujeme „cheapfakes“ bez AI (prosté střihy), neověřená tvrzení o deepfacích ani intimní deepfaky, abychom je dále nešířili.</p>
+<h3>2. Klasifikace</h3>
+<table><tr><th>Pole</th><th>Hodnoty</th></tr>
+<tr><td>Technika</td><td>deepfake video · deepfake audio · klonovaný hlas (robocall, reklama) · AI obrázky · AI avatar/moderátor · síť AI účtů</td></tr>
+<tr><td>Účel</td><td>útok na kandidáta · vlastní kampaň (včetně autorizovaného použití) · odrazení od voleb · podvod · parodie/satira</td></tr>
+<tr><td>Aktér</td><td>strana/kampaň · jednotlivec · neznámý autor · zahraniční stát (u něj uvádíme přisouzený původ)</td></tr>
+<tr><td>Ověření</td><td><b>ověřeno</b> – AI původ a okolnosti potvrdil ověřovatel faktů, úřad nebo sám autor; <b>hlášeno</b> – uvádějí důvěryhodná média, nezávislé ověření chybí</td></tr></table>
+<h3>3. Jak data sbíráme (automatizace)</h3>
+<ol><li><b>Sběr kandidátů</b> – cron na serveru několikrát denně prochází vícejazyčné dotazy ve zpravodajských zdrojích (např. „deepfake volby“, „AI voice clone election“, „KI-Fake Wahl“, „deepfake wybory“) a ukládá nové články do databáze.</li>
+<li><b>Předtřídění pomocí AI</b> – jazykový model u každého článku posoudí, zda jde o skutečný volební případ, navrhne zemi, datum, techniku, účel, aktéra a český i anglický popis a upozorní na možné duplicity.</li>
+<li><b>Redakční kontrola</b> – redaktor v administraci návrh ověří ve zdrojích, opraví a schválí. Teprve pak se případ objeví na mapě. Nic se nezveřejňuje bez lidského schválení.</li>
+<li><b>Srovnání s databázemi</b> – pravidelná kontrola proti GMF Spitting Images, Political Deepfakes Incidents Database, AI Incident Database a OECD AI Incidents Monitor.</li></ol>
+<h3>4. Omezení</h3>
+<ul><li>Databáze není úplná: zachycuje případy, o kterých se veřejně psalo; více jsou zastoupeny země s aktivními médii a ověřovateli faktů.</li>
+<li>Autorství deepfaků je často neznámé; zahraniční původ uvádíme jen tam, kde ho přisoudil úřad nebo renomovaná investigace.</li>
+<li>Počet případů neříká nic o dopadu na výsledek voleb.</li></ul>
+<h3>Související projekty</h3>
+<p><a href="https://www.gmfus.org/spitting-images-tracking-deepfakes-and-generative-ai-elections" target="_blank" rel="noopener">GMF Spitting Images</a> · <a href="https://arxiv.org/abs/2409.15319" target="_blank" rel="noopener">Political Deepfakes Incidents Database</a> · <a href="https://incidentdatabase.ai/" target="_blank" rel="noopener">AI Incident Database</a> · <a href="https://oecd.ai/en/incidents" target="_blank" rel="noopener">OECD AI Incidents Monitor</a> · <a href="https://www.e-bezpeci.cz/atlaskonfliktu/" target="_blank" rel="noopener">Atlas konfliktů</a></p>
+<h3>Stažení a citace</h3>
+<p>Zobrazené případy lze stáhnout tlačítky CSV a JSON; kompletní data jsou v souboru <a href="data/cases.json">data/cases.json</a>.</p>
+<div class="cite">Institut výzkumu a vzdělávání v oblasti digitálních technologií a kyberbezpečnosti PdF UP (2026). AI a demokracie. Data k {d}. https://www.e-bezpeci.cz/aidemokracie/</div>`,
+en:`<div class="eyebrow">AI & Democracy</div><h2>Methodology & data collection</h2>
+<p>The atlas maps cases where generative artificial intelligence was used in connection with elections or political campaigns: to attack candidates, deter voters or defraud people, but also for open self-promotion. The aim is to show scale, techniques and change over time.</p>
+<h3>1. Inclusion</h3>
+<ul><li>Content created or substantially altered with AI (video, audio, cloned voice, images, synthetic anchors, networks of accounts with AI content),</li>
+<li>relating to elections, candidates, parties or the electoral process and reaching the public (spread, broadcast or used in a campaign),</li>
+<li>documented by at least one credible source (fact-checker, reputable media, authority, research institution).</li></ul>
+<p>We exclude non-AI “cheapfakes”, unverified claims of deepfakes, and intimate deepfakes, so as not to spread them further.</p>
+<h3>2. Classification</h3>
+<table><tr><th>Field</th><th>Values</th></tr>
+<tr><td>Technique</td><td>deepfake video · deepfake audio · cloned voice (robocall, ad) · AI images · AI avatar/anchor · AI account network</td></tr>
+<tr><td>Purpose</td><td>attack on a candidate · own campaign (incl. authorised use) · voter suppression · fraud · parody/satire</td></tr>
+<tr><td>Actor</td><td>party/campaign · individual · unknown author · foreign state (with attributed origin)</td></tr>
+<tr><td>Verification</td><td><b>verified</b> – AI origin and circumstances confirmed by a fact-checker, authority or the author; <b>reported</b> – reported by credible media, no independent verification</td></tr></table>
+<h3>3. How we collect data (automation)</h3>
+<ol><li><b>Candidate collection</b> – a server cron runs multilingual queries across news sources several times a day (e.g. “deepfake election”, “AI voice clone election”, “KI-Fake Wahl”) and stores new articles in a database.</li>
+<li><b>AI pre-screening</b> – a language model assesses whether each article describes a real election case, proposes country, date, technique, purpose, actor and Czech and English descriptions, and flags likely duplicates.</li>
+<li><b>Editorial review</b> – an editor checks the proposal against sources, corrects and approves it in the admin. Only then does the case appear on the map; nothing is published without human approval.</li>
+<li><b>Cross-checking</b> – regular comparison with GMF Spitting Images, the Political Deepfakes Incidents Database, the AI Incident Database and the OECD AI Incidents Monitor.</li></ol>
+<h3>4. Limitations</h3>
+<ul><li>The database is not exhaustive: it captures publicly reported cases; countries with active media and fact-checkers are over-represented.</li>
+<li>Deepfake authorship is often unknown; foreign origin is shown only where attributed by an authority or a reputable investigation.</li>
+<li>The number of cases says nothing about impact on election results.</li></ul>
+<h3>Related projects</h3>
+<p><a href="https://www.gmfus.org/spitting-images-tracking-deepfakes-and-generative-ai-elections" target="_blank" rel="noopener">GMF Spitting Images</a> · <a href="https://arxiv.org/abs/2409.15319" target="_blank" rel="noopener">Political Deepfakes Incidents Database</a> · <a href="https://incidentdatabase.ai/" target="_blank" rel="noopener">AI Incident Database</a> · <a href="https://oecd.ai/en/incidents" target="_blank" rel="noopener">OECD AI Incidents Monitor</a> · <a href="https://www.e-bezpeci.cz/atlaskonfliktu/" target="_blank" rel="noopener">Conflict Atlas</a></p>
+<h3>Download & citation</h3>
+<p>Shown cases can be downloaded via the CSV and JSON buttons; full data are in <a href="data/cases.json">data/cases.json</a>.</p>
+<div class="cite">Institute for Research and Education in Digital Technologies and Cybersecurity, Faculty of Education, Palacký University Olomouc (2026). AI & Democracy. Data as of {d}. https://www.e-bezpeci.cz/aidemokracie/</div>`};
+
+/* ═════════════ KONSTANTY ═════════════ */
+const TYPES=['video','audio','voice','image','avatar','network'],PURPOSES=['attack','campaign','suppression','fraud','parody'],ACTORS=['party','individual','unknown','foreign'];
+const TCOL={video:'#f472b6',audio:'#fb923c',voice:'#facc15',image:'#38bdf8',avatar:'#4ade80',network:'#a78bfa'};
+const CAPITAL={ru:[55.75,37.62],cn:[39.9,116.4],ir:[35.7,51.4],kp:[39.03,125.75]};
+const REGIONS={world:{pov:[25,10,2.3],box:[[-170,-58],[190,80]]},europe:{pov:[50,15,1.05],box:[[-12,34],[45,71]]},americas:{pov:[10,-78,1.9],box:[[-130,-56],[-30,58]]},
+  asia:{pov:[22,95,1.6],box:[[55,-12],[150,56]]},africa:{pov:[2,20,1.45],box:[[-20,-36],[55,38]]}};
+const IMG='https://unpkg.com/three-globe@2.45.7/example/img/';
+
+/* ═════════════ STAV ═════════════ */
+let DATA=JSON.parse(document.getElementById('embedded-cases').textContent);
+const state={lang:'cs',view:'globe',type:'all',purpose:'all',actor:'all',query:'',sort:'newest',selectedId:null,upTo:null,quarter:null,autoRotate:true,touring:false};
+let globe=null,countryFeatures=[],flat=null,flatFeatures=null,tourTimer=null,playTimer=null,QUARTERS=[];
+
+/* ═════════════ POMOCNÉ ═════════════ */
+const $=s=>document.querySelector(s);
+const t=k=>T[state.lang][k]??T.cs[k]??k;
+const L=o=>o==null?'':typeof o==='string'?o:(o[state.lang]??o.cs??'');
+const fmt=(s,v)=>s.replace(/\{(\w+)\}/g,(_,k)=>v[k]);
+const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const locale=()=>state.lang==='cs'?'cs-CZ':'en-GB';
+const num=n=>Number(n).toLocaleString(locale());
+const fdate=iso=>new Date(iso+'T12:00:00').toLocaleDateString(locale(),{day:'numeric',month:'long',year:'numeric'});
+const fdateShort=iso=>new Date(iso+'T12:00:00').toLocaleDateString(locale());
+let RN;function countryName(c){try{if(!RN||RN.l!==state.lang){RN=new Intl.DisplayNames([state.lang],{type:'region'});RN.l=state.lang}return RN.of(c.toUpperCase())}catch(e){return c.toUpperCase()}}
+const flagImg=(c,w=20)=>`<img src="https://flagcdn.com/w${w}/${c}.png" srcset="https://flagcdn.com/w${w*2}/${c}.png 2x" alt="" loading="lazy" style="width:${w}px;height:${Math.round(w*.67)}px;object-fit:cover;border-radius:1px;vertical-align:-2px">`;
+function plural(n,f){if(state.lang==='en')return `${n} ${n===1?f[3]:f[4]}`;return `${n} ${n===1?f[0]:n>=2&&n<=4?f[1]:f[2]}`}
+const W={cases:['případ','případy','případů','case','cases']};
+function toast(s){const el=$('#toast');el.textContent=s;el.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>el.classList.remove('show'),3400)}
+function animateNum(el,to){const from=+el.dataset.v||0;el.dataset.v=to;if(from===to){el.textContent=to;return}const t0=performance.now();
+  const st=now=>{const p=Math.min(1,(now-t0)/700),e=1-Math.pow(1-p,3);el.textContent=Math.round(from+(to-from)*e);if(p<1)requestAnimationFrame(st)};requestAnimationFrame(st)}
+const qOf=iso=>{const d=new Date(iso+'T12:00:00');return d.getFullYear()*10+Math.floor(d.getMonth()/3)+1};
+function centroidOf(c2){const f=countryFeatures.find(f=>f.id===ISO2NUM[c2]);if(f&&typeof d3!=='undefined'){const p=d3.geoCentroid(f);return [p[1],p[0]]}return CAPITAL[c2]||null}
+function posOf(c){if(c.lat!=null)return [c.lat,c.lng];return centroidOf(c.country)||[0,0]}
+
+/* ═════════════ FILTRY ═════════════ */
+const cases=()=>DATA.cases;
+function inTime(){return cases().filter(c=>{if(state.quarter)return qOf(c.date)===state.quarter;if(state.upTo)return c.date<=state.upTo;return true})}
+function visible(){
+  const q=state.query.trim().toLocaleLowerCase(locale());
+  const hay=c=>[L(c.name),L(c.election),L(c.summary),countryName(c.country),c.name.cs,c.name.en].join(' ').toLocaleLowerCase(locale());
+  const out=inTime().filter(c=>(state.type==='all'||c.type===state.type)&&(state.purpose==='all'||c.purpose===state.purpose)&&(state.actor==='all'||c.actor===state.actor)&&(!q||hay(c).includes(q)));
+  const cmp={newest:(a,b)=>b.date.localeCompare(a.date),oldest:(a,b)=>a.date.localeCompare(b.date),country:(a,b)=>countryName(a.country).localeCompare(countryName(b.country),locale())||b.date.localeCompare(a.date)}[state.sort];
+  return out.sort(cmp);
+}
+function setupQuarters(){
+  const qs=cases().map(c=>qOf(c.date));let a=Math.min(...qs),b=Math.max(qs.reduce((m,x)=>Math.max(m,x),0),qOf(DATA.updated));
+  QUARTERS=[];for(let y=Math.floor(a/10);y<=Math.floor(b/10);y++)for(let q=1;q<=4;q++){const k=y*10+q;if(k>=a&&k<=b)QUARTERS.push(k)}
+}
+
+/* ═════════════ TEXTY ═════════════ */
+function barHtml(){return `<div class="inst"><div class="inst-mark">UP</div><div><b>${t('instName')}</b> <span class="hide-m">· ${t('instFaculty')}</span></div></div>
+  <a href="https://www.e-bezpeci.cz/" target="_blank" rel="noopener">E-Bezpečí ↗</a><a class="sister" href="${CONFIG.sisterUrl}" target="_blank" rel="noopener">${t('sister')}</a><button class="linkbtn" data-method>${t('methodBtn')}</button>
+  <span class="sp"></span><span class="live hide-m"><i></i><span class="asof">${fmt(t('stamp'),{d:fdate(DATA.updated)}).split('·')[0]}</span></span>
+  <span class="visits">${t('visits')}: <b class="visitCount">${visits.v??'—'}</b></span>`}
+function chipRow(id,label,keys,dict,key){
+  $(id).innerHTML=`<span class="lab">${label}</span>`+['all',...keys].map(k=>`<button class="filter ${state[key]===k?'active':''}" data-k="${k}" style="--c:${key==='type'&&k!=='all'?TCOL[k]:'var(--accent)'}">${k==='all'?t('all'):dict[k]}</button>`).join('');
+  $(id).querySelectorAll('button').forEach(b=>b.onclick=()=>{state[key]=b.dataset.k;chipRow(id,label,keys,dict,key);render()});
+}
+function applyLang(){
+  document.documentElement.lang=state.lang;
+  document.title=`${t('brand')} — ${state.lang==='cs'?'deepfaky a umělá inteligence ve volbách':'deepfakes and AI in elections'}`;
+  document.querySelectorAll('[data-i]').forEach(el=>el.innerHTML=t(el.dataset.i));
+  document.querySelectorAll('[data-t]').forEach(el=>{el.title=t(el.dataset.t);el.setAttribute('aria-label',t(el.dataset.t))});
+  document.querySelectorAll('#langSeg button').forEach(b=>b.classList.toggle('on',b.dataset.lang===state.lang));
+  document.querySelectorAll('#viewSeg button').forEach(b=>b.classList.toggle('on',b.dataset.view===state.view));
+  $('#search').placeholder=t('search');$('#tour').textContent=state.touring?t('tourStop'):t('tour');
+  $('#sort').innerHTML=Object.entries(t('sort')).map(([k,v])=>`<option value="${k}" ${k===state.sort?'selected':''}>${v}</option>`).join('');
+  $('#regionSeg').innerHTML=Object.keys(REGIONS).map(k=>`<button data-region="${k}">${t('regions')[k]}</button>`).join('');
+  document.querySelectorAll('#regionSeg button').forEach(b=>b.onclick=()=>goRegion(b.dataset.region));
+  chipRow('#fType',t('fType'),TYPES,t('type'),'type');chipRow('#fPurpose',t('fPurpose'),PURPOSES,t('purpose'),'purpose');chipRow('#fActor',t('fActor'),ACTORS,t('actor'),'actor');
+  $('#legend').innerHTML=TYPES.map(k=>`<div class="legend-row"><i class="sq" style="--c:${TCOL[k]}"></i>${t('type')[k]}</div>`).join('')+`<div class="scale"><i></i>${t('legendCountries')}</div><div class="note">${t('legendArc')}</div>`;
+  $('#tlLabel').textContent=t('tlLabel');$('#tlReset').textContent=t('tlReset');
+  $('#stamp').textContent=fmt(t('stamp'),{d:fdate(DATA.updated)});
+  $('#bar').innerHTML=barHtml();
+  $('#methodBody').innerHTML=fmt(METHOD[state.lang],{d:fdate(DATA.updated)});
+  document.querySelectorAll('[data-method]').forEach(b=>b.onclick=()=>$('#methodModal').classList.add('open'));
+  render();if(state.selectedId)select(state.selectedId,false);
+}
+
+/* ═════════════ VYKRESLENÍ ═════════════ */
+function renderKpis(){
+  const v=visible();
+  const val={total:v.length,countries:new Set(v.map(c=>c.country)).size,video:v.filter(c=>c.type==='video').length,voice:v.filter(c=>c.type==='voice'||c.type==='audio').length,foreign:v.filter(c=>c.actor==='foreign').length};
+  const defs=[['total','var(--accent)'],['countries','#38bdf8'],['video',TCOL.video],['voice',TCOL.voice],['foreign','#ff4757']],box=$('#kpis');
+  if(box.dataset.lang!==state.lang){box.innerHTML=defs.map(([k,c])=>`<div class="kpi cut static" data-k="${k}" style="--c:${c}"><span class="num" data-v="0">0</span><span class="lbl">${t('K')[k]}</span></div>`).join('');box.dataset.lang=state.lang}
+  box.querySelectorAll('.kpi').forEach(b=>animateNum(b.querySelector('.num'),val[b.dataset.k]));
+}
+function renderHist(){
+  const base=cases().filter(c=>(state.type==='all'||c.type===state.type)&&(state.purpose==='all'||c.purpose===state.purpose)&&(state.actor==='all'||c.actor===state.actor));
+  const by={};base.forEach(c=>{const q=qOf(c.date);(by[q]=by[q]||{});by[q][c.type]=(by[q][c.type]||0)+1});
+  const mx=Math.max(1,...QUARTERS.map(q=>Object.values(by[q]||{}).reduce((a,b)=>a+b,0)));
+  const upQ=state.upTo?qOf(state.upTo):null;
+  $('#hist').innerHTML=QUARTERS.map(q=>{const y=Math.floor(q/10),qq=q%10,d=by[q]||{},tot=Object.values(d).reduce((a,b)=>a+b,0);
+    const off=(state.quarter&&state.quarter!==q)||(upQ&&q>upQ);
+    return `<div class="tl-col ${off?'off':''} ${state.quarter===q?'sel':''}" data-q="${q}" title="${fmt(t('tlQuarter'),{q:qq,y})}: ${plural(tot,W.cases)}"><span class="base"></span>${TYPES.filter(k=>d[k]).map(k=>`<span style="height:${d[k]/mx*48}px;background:${TCOL[k]}"></span>`).join('')}${qq===1?`<em>${y}</em>`:''}</div>`}).join('');
+  $('#hist').querySelectorAll('.tl-col').forEach(el=>el.onclick=()=>{const q=+el.dataset.q;state.quarter=state.quarter===q?null:q;state.upTo=null;stopPlay();render()});
+  $('#tlOut').textContent=state.quarter?fmt(t('tlQuarter'),{q:state.quarter%10,y:Math.floor(state.quarter/10)}):state.upTo?fmt(t('tlUpTo'),{d:fdateShort(state.upTo)}):t('tlAll');
+  $('#tlReset').hidden=!(state.quarter||state.upTo);
+}
+const tbadge=c=>`<span class="tbadge" style="--c:${TCOL[c.type]}"><i></i>${t('type')[c.type]}</span>`;
+function render(){
+  const data=visible();
+  $('#count').textContent=plural(data.length,W.cases);$('#sideTabCount').textContent=data.length;
+  $('#list').innerHTML=data.length?data.map(c=>`<article class="item ${state.selectedId===c.id?'selected':''}" data-id="${c.id}" style="--c:${TCOL[c.type]}" tabindex="0">
+    <div class="item-title"><strong>${flagImg(c.country,18)} ${safe(L(c.name))}</strong>${tbadge(c)}</div>
+    <div class="meta"><span>${fdateShort(c.date)}</span><span>${t('purpose')[c.purpose]}</span><span>${t('actor')[c.actor]}${c.foreign?' ('+safe(countryName(c.foreign))+')':''}</span><span class="badge ${c.certainty==='confirmed'?'official':'suspected'}">${t('cert')[c.certainty]}</span></div>
+    <p>${safe(L(c.summary))}</p></article>`).join(''):`<div class="empty">${t('empty')}</div>`;
+  document.querySelectorAll('.item').forEach(el=>{el.onclick=()=>{stopTour();select(el.dataset.id,true)};el.onkeydown=e=>{if(e.key==='Enter')select(el.dataset.id,true)}});
+  renderKpis();renderHist();
+  if(state.selectedId&&!data.some(c=>c.id===state.selectedId)){select(null,false);return}
+  updateViz();
+}
+function select(id,fly){
+  state.selectedId=id;const d=$('#detail');
+  if(!id){d.classList.remove('open');setHash();if(globe)globe.controls().autoRotate=state.autoRotate&&!state.touring;render();return}
+  const c=cases().find(x=>x.id===id);if(!c){state.selectedId=null;return}
+  const list=visible(),i=list.findIndex(x=>x.id===id);
+  d.style.setProperty('--c',TCOL[c.type]);
+  d.innerHTML=`<div class="detail-head"><div><div class="eyebrow" style="color:${TCOL[c.type]}">${t('type')[c.type]} · ${flagImg(c.country,16)} ${safe(countryName(c.country))}</div><h3>${safe(L(c.name))}</h3></div><button class="close" aria-label="${t('close')}">×</button></div>
+  <div class="detail-grid">
+    <div class="stat wide"><label>${t('election')}</label><b>${safe(L(c.election))}</b></div>
+    <div class="stat"><label>${t('date')}</label><b>${fdate(c.date)}</b></div>
+    <div class="stat"><label>${t('purposeL')}</label><b>${t('purpose')[c.purpose]}</b></div>
+    <div class="stat"><label>${t('actorL')}</label><b>${t('actor')[c.actor]}</b></div>
+    <div class="stat"><label>${t('certainty')}</label><b><span class="badge ${c.certainty==='confirmed'?'official':'suspected'}">${t('cert')[c.certainty]}</span></b></div>
+    ${c.foreign?`<div class="stat wide"><label>${t('foreignBy')}</label><b>${flagImg(c.foreign,18)} ${safe(countryName(c.foreign))}</b></div>`:''}
+  </div><p>${safe(L(c.summary))}</p>
+  <div class="sources">${c.sources.map(s=>`<a href="${safe(s[1])}" target="_blank" rel="noopener noreferrer">${safe(s[0])} ↗</a>`).join('')}</div>
+  ${list.length>1&&i>-1?`<div class="detail-nav"><button data-step="-1">← ${safe(L(list[(i-1+list.length)%list.length].name))}</button><button data-step="1">${safe(L(list[(i+1)%list.length].name))} →</button></div>`:''}`;
+  d.classList.add('open');d.querySelector('.close').onclick=()=>select(null,false);
+  d.querySelectorAll('[data-step]').forEach(b=>b.onclick=()=>{stopTour();step(+b.dataset.step)});
+  setHash();setSide(true);render();
+  $('#side').scrollTo({top:Math.max(0,d.offsetTop-12),behavior:'smooth'});
+  if(fly)focusOn(c);else if(globe)globe.controls().autoRotate=false;
+}
+function step(dir){const list=visible();if(!list.length)return;const i=list.findIndex(x=>x.id===state.selectedId);select(list[i<0?(dir>0?0:list.length-1):(i+dir+list.length)%list.length].id,true)}
+function setHash(){const u=new URL(location);u.hash=state.selectedId||'';u.searchParams.set('lang',state.lang);if(state.view==='map')u.searchParams.set('view','map');else u.searchParams.delete('view');history.replaceState(null,'',u)}
+
+/* ═════════════ STAŽENÍ ═════════════ */
+function downloadBlob(name,text,type){try{const b=new Blob([text],{type});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}catch(e){toast(t('dlErr'))}}
+const csvCell=v=>{const s=String(v??'');return /[";\n\r]/.test(s)?`"${s.replace(/"/g,'""')}"`:s};
+function exportCsv(){const rows=visible().map(c=>[c.id,c.date,countryName(c.country),L(c.election),L(c.name),t('type')[c.type],t('purpose')[c.purpose],t('actor')[c.actor],c.foreign?countryName(c.foreign):'',t('cert')[c.certainty],L(c.summary),c.sources.map(s=>s[1]).join(' ')]);
+  downloadBlob(`aidemokracie-${new Date().toISOString().slice(0,10)}.csv`,'﻿'+[t('csv'),...rows].map(r=>r.map(csvCell).join(';')).join('\r\n'),'text/csv;charset=utf-8')}
+function exportJson(){downloadBlob(`aidemokracie-${new Date().toISOString().slice(0,10)}.json`,JSON.stringify({source:'AI a demokracie – https://www.e-bezpeci.cz/aidemokracie/',updated:DATA.updated,exported:new Date().toISOString(),cases:visible()},null,1),'application/json')}
+
+/* ═════════════ VIZUALIZACE ═════════════ */
+const countryCounts=()=>{const m=new Map();visible().forEach(c=>{const n=ISO2NUM[c.country];if(n)m.set(n,(m.get(n)||0)+1)});return m};
+const choro=n=>{const k=Math.min(1,n/4);return d3.color(d3.interpolateRgb('#3b2266','#e879f9')(k)).formatHex()};
+function arcsFor(data){return data.filter(c=>c.foreign&&CAPITAL[c.foreign]).map(c=>{const o=CAPITAL[c.foreign],p=posOf(c);return {c,sLat:o[0],sLng:o[1],eLat:p[0],eLng:p[1]}})}
+const tipHtml=c=>`<div class="tooltip"><b>${safe(L(c.name))}</b><br><small>${t('type')[c.type]} · ${fdateShort(c.date)} · ${safe(countryName(c.country))}</small></div>`;
+function countryTip(f,n){const list=visible().filter(c=>ISO2NUM[c.country]===f.id);return `<div class="tooltip"><b>${safe(list[0]?countryName(list[0].country):f.properties.name)}</b> – ${plural(n,W.cases)}<br><small>${list.slice(0,4).map(c=>'• '+safe(L(c.name))).join('<br>')}</small></div>`}
+function updateViz(){if(state.view==='map')renderFlat();else updateGlobe()}
+function updateGlobe(){
+  if(!globe)return;const data=visible(),sel=state.selectedId,cc=countryCounts();
+  const recent=new Date(Date.now()-120*864e5).toISOString().slice(0,10);
+  globe.pointsData(data.map(c=>{const p=posOf(c);return {...c,_lat:p[0],_lng:p[1]}}))
+    .pointColor(c=>TCOL[c.type]).pointAltitude(c=>c.id===sel?.09:.035).pointRadius(c=>c.id===sel?.6:.38);
+  globe.ringsData(data.filter(c=>c.id===sel||c.date>=recent).map(c=>{const p=posOf(c);return {...c,_lat:p[0],_lng:p[1]}}));
+  globe.arcsData(arcsFor(data));
+  globe.polygonsData(countryFeatures)
+    .polygonCapColor(f=>{const n=cc.get(f.id);return n?choro(n)+'b0':'rgba(0,0,0,0)'})
+    .polygonSideColor(()=>'rgba(0,0,0,0)')
+    .polygonStrokeColor(f=>cc.get(f.id)?'#f0abfc':'rgba(225,238,255,.45)')
+    .polygonAltitude(f=>cc.get(f.id)?.008:.004);
+}
+function focusOn(c){
+  const p=posOf(c);
+  if(state.view==='map'){flatFit([[p[1]-14,p[0]-9],[p[1]+14,p[0]+9]]);return}
+  if(!globe)return;globe.controls().autoRotate=false;
+  if(c.foreign&&CAPITAL[c.foreign]){const o=CAPITAL[c.foreign];globe.pointOfView({lat:(o[0]+p[0])/2,lng:(o[1]+p[1])/2,altitude:2},950)}
+  else globe.pointOfView({lat:p[0],lng:p[1],altitude:1.5},950);
+}
+function goRegion(k){document.querySelectorAll('#regionSeg button').forEach(b=>b.classList.toggle('on',b.dataset.region===k));const R=REGIONS[k];
+  if(state.view==='map')flatFit(R.box);else if(globe){globe.controls().autoRotate=false;globe.pointOfView({lat:R.pov[0],lng:R.pov[1],altitude:R.pov[2]},900)}}
+const homePov=()=>({lat:25,lng:10,altitude:innerWidth<700?3.1:2.3});
+function initGlobe(){
+  if(typeof Globe==='undefined'){toast(t('globeErr'));return}
+  globe=Globe()($('#globeCanvas')).globeImageUrl(IMG+'earth-night.jpg').bumpImageUrl(IMG+'earth-topology.png')
+    .backgroundColor('rgba(0,0,0,0)').showAtmosphere(true).atmosphereColor('#a855f7').atmosphereAltitude(.17)
+    .pointLat('_lat').pointLng('_lng').pointResolution(6).pointsTransitionDuration(300)
+    .pointLabel(tipHtml).onPointClick(c=>{stopTour();select(c.id,false)}).onPointHover(c=>{$('#globeCanvas').style.cursor=c?'pointer':''})
+    .ringLat('_lat').ringLng('_lng').ringColor(c=>{const rgb=[1,3,5].map(i=>parseInt(TCOL[c.type].slice(i,i+2),16)).join(',');return x=>`rgba(${rgb},${.7*(1-x)})`}).ringMaxRadius(3.2).ringPropagationSpeed(1.2).ringRepeatPeriod(1500)
+    .arcStartLat('sLat').arcStartLng('sLng').arcEndLat('eLat').arcEndLng('eLng').arcColor(()=>['#ff4757','#f472b6']).arcDashLength(.4).arcDashGap(.2).arcDashAnimateTime(2000).arcStroke(.5)
+    .arcLabel(a=>tipHtml(a.c)).onArcClick(a=>select(a.c.id,false))
+    .polygonsTransitionDuration(300).polygonLabel(f=>{const n=countryCounts().get(f.id);return n?countryTip(f,n):''})
+    .onPolygonClick(f=>{const list=visible().filter(c=>ISO2NUM[c.country]===f.id);if(list.length===1)select(list[0].id,false);else if(list.length){state.query=countryName(list[0].country);$('#search').value=state.query;setSide(true);render()}});
+  try{globe.renderer().setPixelRatio(Math.min(window.devicePixelRatio||1,1.5))}catch(e){}
+  const ctr=globe.controls();ctr.autoRotate=state.autoRotate;ctr.autoRotateSpeed=.35;ctr.enableDamping=true;ctr.addEventListener('start',()=>{if(state.touring)stopTour()});
+  globe.pointOfView(homePov(),0);new ResizeObserver(sizeViz).observe($('#stage'));sizeViz();
+}
+function initFlat(){
+  if(typeof d3==='undefined'||flat)return;
+  fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-50m.json').then(r=>r.json()).then(w=>{flatFeatures=topojson.feature(w,w.objects.countries).features.filter(f=>f.id!=='010');renderFlat()}).catch(()=>{});
+  const svg=d3.select('#flatMap').append('svg'),g=svg.append('g');
+  flat={svg,g,proj:d3.geoNaturalEarth1(),k:1};flat.path=d3.geoPath(flat.proj);
+  flat.zoom=d3.zoom().scaleExtent([1,14]).on('zoom',e=>{flat.k=e.transform.k;g.attr('transform',e.transform);scaleMarks()});
+  svg.call(flat.zoom).on('dblclick.zoom',null);
+  g.append('path').attr('class','sphere');g.append('path').attr('class','grat');
+  flat.land=g.append('g');flat.arcs=g.append('g');flat.marks=g.append('g');flat.labels=g.append('g');flatResize();
+}
+function flatResize(){if(!flat)return;const el=$('#flatMap'),w=el.clientWidth,h=el.clientHeight;if(!w||!h)return;flat.w=w;flat.h=h;flat.svg.attr('viewBox',`0 0 ${w} ${h}`);
+  flat.proj.fitExtent([[10,10],[w-10,h-90]],{type:'Sphere'});flat.g.select('.sphere').datum({type:'Sphere'}).attr('d',flat.path);flat.g.select('.grat').datum(d3.geoGraticule10()).attr('d',flat.path);
+  flat.zoom.translateExtent([[-w*.2,-h*.2],[w*1.2,h*1.2]]);renderFlat()}
+function scaleMarks(){if(!flat)return;const k=flat.k;
+  flat.marks.selectAll('circle.mk').attr('r',d=>d.r/k);flat.marks.selectAll('.pulse').attr('r',14/k);
+  flat.labels.selectAll('text').style('font-size',(11/k)+'px').style('stroke-width',(3/k)+'px').attr('x',d=>d.x+8/k).attr('y',d=>d.y+4/k)}
+function renderFlat(){
+  if(!flat||state.view!=='map')return;const data=visible(),sel=state.selectedId,cc=countryCounts(),P=flat.proj;
+  flat.land.selectAll('path').data(flatFeatures||countryFeatures,f=>f.id).join('path').attr('class',f=>'land'+(cc.get(f.id)?' hit':'')).attr('d',flat.path)
+    .style('fill',f=>{const n=cc.get(f.id);return n?choro(n):'#16293f'}).style('stroke',f=>cc.get(f.id)?'#f0abfc':'#5d7da3')
+    .on('mousemove',(e,f)=>{const n=cc.get(f.id);if(!n)return showTip(null);tipAt(e,countryTip(f,n))}).on('mouseleave',()=>showTip(null))
+    .on('click',(e,f)=>{const list=visible().filter(c=>ISO2NUM[c.country]===f.id);if(list.length===1)select(list[0].id,false);else if(list.length){state.query=countryName(list[0].country);$('#search').value=state.query;setSide(true);render()}});
+  const arcs=arcsFor(data).map(a=>{const s=P([a.sLng,a.sLat]),e=P([a.eLng,a.eLat]);const mx=(s[0]+e[0])/2,my=(s[1]+e[1])/2,dx=e[0]-s[0],dy=e[1]-s[1],d=Math.hypot(dx,dy);return {...a,d:`M${s[0]},${s[1]} Q${mx+dy*.25},${my-dx*.25-d*.08} ${e[0]},${e[1]}`}});
+  flat.arcs.selectAll('path').data(arcs).join('path').attr('class','arc').attr('d',a=>a.d).attr('stroke','#ff6b8b');
+  const marks=data.map(c=>{const p=P([posOf(c)[1],posOf(c)[0]]);return {c,x:p[0],y:p[1],r:c.id===sel?8:5.5}});
+  flat.marks.selectAll('circle.pulse').data(marks.filter(m=>m.c.id===sel),m=>m.c.id).join('circle').attr('class','pulse').attr('cx',m=>m.x).attr('cy',m=>m.y).attr('stroke',m=>TCOL[m.c.type]);
+  flat.marks.selectAll('circle.mk').data(marks,m=>m.c.id).join('circle').attr('class',m=>'mk'+(m.c.id===sel?' sel':'')).attr('cx',m=>m.x).attr('cy',m=>m.y).attr('fill',m=>TCOL[m.c.type])
+    .on('click',(e,m)=>{e.stopPropagation();select(m.c.id,false)}).on('mousemove',(e,m)=>tipAt(e,tipHtml(m.c))).on('mouseleave',()=>showTip(null));
+  flat.labels.selectAll('text').data(flat.k>2.5?marks:marks.filter(m=>m.c.id===sel),m=>m.c.id).join('text').attr('class','lbl').text(m=>L(m.c.name));
+  scaleMarks();
+}
+function tipAt(e,html){const el=$('#ftip'),r=$('#stage').getBoundingClientRect();el.innerHTML=html;el.style.display='block';el.style.left=(e.clientX-r.left+14)+'px';el.style.top=(e.clientY-r.top+14)+'px'}
+function showTip(x){if(!x)$('#ftip').style.display='none'}
+function flatFit(box){if(!flat)return;const P=flat.proj,a=P(box[0]),b=P(box[1]);const x0=Math.min(a[0],b[0]),x1=Math.max(a[0],b[0]),y0=Math.min(a[1],b[1]),y1=Math.max(a[1],b[1]);
+  const k=Math.min(14,.9/Math.max((x1-x0)/flat.w,(y1-y0)/(flat.h-90)));flat.svg.transition().duration(800).call(flat.zoom.transform,d3.zoomIdentity.translate(flat.w/2,(flat.h-80)/2).scale(k).translate(-(x0+x1)/2,-(y0+y1)/2))}
+function sizeViz(){const s=$('#stage');if(globe)globe.width(s.clientWidth).height(s.clientHeight);flatResize()}
+
+/* ═════════════ OVLÁDÁNÍ ═════════════ */
+function setSide(open){$('#app').classList.toggle('side-open',open);setTimeout(sizeViz,320)}
+function setView(v){state.view=v;document.body.classList.toggle('mode-map',v==='map');if(v==='map'){initFlat();globe?.pauseAnimation?.();flatResize()}else if(globe){globe.resumeAnimation?.();updateGlobe()}
+  document.querySelectorAll('#viewSeg button').forEach(b=>b.classList.toggle('on',b.dataset.view===v));setHash();savePrefs()}
+function startTour(){if(!visible().length)return;state.touring=true;$('#tour').textContent=t('tourStop');$('#tour').classList.add('on');step(1);tourTimer=setInterval(()=>step(1),5000)}
+function stopTour(){if(!state.touring)return;state.touring=false;clearInterval(tourTimer);$('#tour').textContent=t('tour');$('#tour').classList.remove('on')}
+function stopPlay(){if(playTimer){clearInterval(playTimer);playTimer=null;$('#play').textContent='▶'}}
+function togglePlay(){
+  if(playTimer){stopPlay();return}
+  const dates=[...new Set(cases().map(c=>c.date))].sort();let i=0;state.quarter=null;$('#play').textContent='❚❚';
+  const tick=()=>{state.upTo=dates[i];render();const c=cases().filter(x=>x.date===dates[i])[0];if(c&&state.view==='globe'&&globe){const p=posOf(c);globe.pointOfView({lat:p[0],lng:p[1],altitude:2.1},900)}
+    i++;if(i>=dates.length){stopPlay();setTimeout(()=>{state.upTo=null;render()},1500)}};
+  tick();playTimer=setInterval(tick,1400);
+}
+function savePrefs(){try{localStorage.setItem('aidemo-prefs',JSON.stringify({lang:state.lang,view:state.view}))}catch(e){}}
+function loadPrefs(){let s=null;try{s=JSON.parse(localStorage.getItem('aidemo-prefs')||'null')}catch(e){}
+  if(s){if(T[s.lang])state.lang=s.lang;if(s.view==='map')state.view='map'}else if(!/^(cs|sk)/.test(navigator.language||'cs'))state.lang='en';
+  const q=new URLSearchParams(location.search);if(T[q.get('lang')])state.lang=q.get('lang');if(q.get('view')==='map')state.view='map'}
+const visits={v:null};
+async function countVisit(){if(location.protocol==='file:')return;try{const r=await fetch(CONFIG.api+'visit.php',{method:'POST'});if(!r.ok)return;const j=await r.json();if(j&&j.total!=null){visits.v=num(j.total);document.querySelectorAll('.visitCount').forEach(b=>b.textContent=visits.v)}}catch(e){}}
+async function loadExternal(){if(location.protocol==='file:')return;
+  for(const u of [CONFIG.api+'data.php',CONFIG.casesUrl]){try{const r=await fetch(u,{cache:'no-cache'});if(r.ok&&(r.headers.get('content-type')||'').includes('json')){const j=await r.json();const d=j.cases?.cases?j.cases:j;if(d.cases?.length){DATA=d;setupQuarters();applyLang();return}}}catch(e){}}}
+
+$('#methodClose').onclick=()=>$('#methodModal').classList.remove('open');
+$('#methodModal').onclick=e=>{if(e.target.id==='methodModal')e.currentTarget.classList.remove('open')};
+document.querySelectorAll('#langSeg button').forEach(b=>b.onclick=()=>{state.lang=b.dataset.lang;savePrefs();setHash();applyLang()});
+document.querySelectorAll('#viewSeg button').forEach(b=>b.onclick=()=>setView(b.dataset.view));
+$('#search').oninput=e=>{state.query=e.target.value;render()};
+$('#sort').onchange=e=>{state.sort=e.target.value;render()};
+$('#play').onclick=togglePlay;$('#tlReset').onclick=()=>{stopPlay();state.quarter=null;state.upTo=null;render()};
+$('#tour').onclick=()=>state.touring?stopTour():startTour();
+$('#dlCsv').onclick=exportCsv;$('#dlJson').onclick=exportJson;
+$('#sideTab').onclick=()=>setSide(true);$('#sideClose').onclick=()=>setSide(false);
+$('#zoomIn').onclick=()=>{if(state.view==='map')flat.svg.transition().duration(300).call(flat.zoom.scaleBy,1.5);else if(globe)globe.pointOfView({altitude:Math.max(.6,globe.pointOfView().altitude*.8)},350)};
+$('#zoomOut').onclick=()=>{if(state.view==='map')flat.svg.transition().duration(300).call(flat.zoom.scaleBy,1/1.5);else if(globe)globe.pointOfView({altitude:Math.min(5,globe.pointOfView().altitude*1.25)},350)};
+$('#reset').onclick=()=>{stopTour();select(null,false);if(state.view==='map')flatFit(REGIONS.world.box);else if(globe)globe.pointOfView(homePov(),650)};
+$('#rotate').onclick=()=>{state.autoRotate=!state.autoRotate;$('#rotate').classList.toggle('on',state.autoRotate);if(globe&&!state.selectedId)globe.controls().autoRotate=state.autoRotate};
+$('#fullscreen').onclick=()=>{const m=$('#stage');if(document.fullscreenElement)document.exitFullscreen();else m.requestFullscreen?.()};
+document.addEventListener('fullscreenchange',()=>setTimeout(sizeViz,100));
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&$('#methodModal').classList.contains('open')){$('#methodModal').classList.remove('open');return}
+  if(e.target.matches('input,select,textarea'))return;
+  if(e.key==='ArrowRight'){stopTour();step(1)}else if(e.key==='ArrowLeft'){stopTour();step(-1)}
+  else if(e.key==='Escape'){stopTour();if(state.selectedId)select(null,false);else setSide(false)}else if(e.key===' '){e.preventDefault();togglePlay()}
+});
+
+/* ═════════════ START ═════════════ */
+loadPrefs();setupQuarters();document.body.classList.toggle('mode-map',state.view==='map');
+initGlobe();if(state.view==='map')initFlat();applyLang();
+fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json').then(r=>r.json()).then(w=>{countryFeatures=topojson.feature(w,w.objects.countries).features.filter(f=>f.id!=='010');updateViz()}).catch(()=>{});
+const fromHash=decodeURIComponent(location.hash.slice(1));if(cases().some(c=>c.id===fromHash))setTimeout(()=>select(fromHash,true),500);
+loadExternal();countVisit();
+</script>
+</body>
+</html>
