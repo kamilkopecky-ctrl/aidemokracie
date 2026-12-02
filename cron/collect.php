@@ -1,8 +1,8 @@
 <?php
 // Cron (každé 3 hodiny): sběr kandidátních článků z Google News podle dotazů v api/config.php.
 //   7 */3 * * * php /cesta/aidemokracie/cron/collect.php
-if (PHP_SAPI !== 'cli') { http_response_code(403); exit; }
-require __DIR__ . '/../api/lib.php';
+if (PHP_SAPI !== 'cli' && !defined('AIDEMO_WEBCRON')) { http_response_code(403); exit; }
+require_once __DIR__ . '/../api/lib.php';
 $pdo = db() ?? exit("Chybí databáze\n");
 $ins = $pdo->prepare('INSERT IGNORE INTO candidates (url_hash, url, title, source, published, query, lang, fetched_at) VALUES (?,?,?,?,?,?,?,NOW())');
 $new = 0;

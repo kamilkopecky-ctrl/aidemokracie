@@ -3,8 +3,8 @@
 //   37 * * * * php /cesta/aidemokracie/cron/classify.php
 // Model posoudí, zda článek popisuje skutečný volební případ s AI, a navrhne strukturovaný záznam.
 // Nic se nezveřejňuje automaticky – návrhy schvaluje redaktor v admin/.
-if (PHP_SAPI !== 'cli') { http_response_code(403); exit; }
-require __DIR__ . '/../api/lib.php';
+if (PHP_SAPI !== 'cli' && !defined('AIDEMO_WEBCRON')) { http_response_code(403); exit; }
+require_once __DIR__ . '/../api/lib.php';
 $cfg = config();
 $provider = $cfg['ai_provider'] ?? 'openai';
 if ($provider === 'openai' && empty($cfg['openai_key'])) exit("Chybí openai_key v api/config.php\n");

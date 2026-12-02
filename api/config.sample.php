@@ -14,6 +14,9 @@ return [
     'admin_password_hash' => '',
     // Náhodný řetězec pro anonymní počítadlo návštěv
     'salt' => 'ZMENTE-NA-NAHODNY-RETEZEC',
+    // Tajný klíč pro spouštění cronu přes URL (cron/web.php), aspoň 32 znaků. Prázdný = webový cron vypnutý.
+    // Vygenerujte:  php -r "echo bin2hex(random_bytes(24));"
+    'cron_key' => '',
     // Vyhledávací dotazy pro sběr kandidátů: [dotaz, jazyk, země pro Google News]
     'queries' => [
         ['deepfake volby', 'cs', 'CZ'], ['deepfake politik', 'cs', 'CZ'], ['umělá inteligence předvolební kampaň', 'cs', 'CZ'],

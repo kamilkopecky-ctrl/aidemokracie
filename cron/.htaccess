@@ -1,1 +1,5 @@
 Require all denied
+# Jediná výjimka: spouštění cronu přes URL s tajným klíčem (viz web.php)
+<Files "web.php">
+  Require all granted
+</Files>

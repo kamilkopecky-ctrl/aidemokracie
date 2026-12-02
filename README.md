@@ -37,6 +37,9 @@ Nic se nezveřejní bez lidského schválení.
 7 */3 * * *  php /cesta/aidemokracie/cron/collect.php  >/dev/null
 37 * * * *   php /cesta/aidemokracie/cron/classify.php >/dev/null
 ```
+   Pokud hosting umí cron jen jako volání URL, doplňte do `api/config.php` řádek `'cron_key' => '…'` (aspoň 32 náhodných znaků)
+   a nastavte volání `https://…/aidemokracie/cron/web.php?job=collect&key=…` (každé 3 h) a `…?job=classify&key=…` (každou hodinu).
+   Bez `cron_key` je webový cron vypnutý; ostatní soubory ve složce `cron/` zůstávají z webu nedostupné.
 6. Administrace je na `/aidemokracie/admin/`. Doporučuji ji navíc chránit přes IP nebo HTTP heslem ve webovém serveru.
 
 ## Úprava dat ručně
