@@ -57,6 +57,12 @@ jobs:
             echo "ok=false" >> "$GITHUB_OUTPUT"
           else
             echo "ok=true" >> "$GITHUB_OUTPUT"
+            # Diagnostika bez prozrazení hodnot: délky a bílé znaky na okrajích
+            for v in FTP_HOST FTP_USER FTP_PASSWORD; do
+              val="${!v}"; trimmed="$(printf '%s' "$val" | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//')"
+              note=""; [ "$val" != "$trimmed" ] && note=" – POZOR: mezera nebo nový řádek na začátku/konci"
+              echo "$v: ${#val} znaků$note"
+            done
           fi
 
       - uses: actions/checkout@v4
