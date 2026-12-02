@@ -9,6 +9,13 @@
 #                 (nebo data/cases.json přímo v kořeni FTP účtu).
 #   FTP_PROTOCOL  (nepovinné) ftp | ftps | sftp – výchozí ftp (šifruje přes TLS, pokud to server umí)
 #
+# TLS: FTP server hostingu (ZONER, ftp.e-bezpeci.cz) používá self-signed certifikát
+#   CN=weywot.zarea.net, platný 27. 11. 2024 – 22. 11. 2044,
+#   SHA-1 98:85:1F:18:63:51:14:BF:8A:59:4E:C9:AF:E9:1F:73:9D:CF:7D:28
+# Ověřování certifikátů zůstává zapnuté; výjimku má jen tento jeden certifikát podle otisku (FTP_CERT_SHA1).
+# Když hosting certifikát vymění, nasazení selže a krok „Certifikát FTP serveru“ vypíše nový otisk –
+# po ověření ho zapište sem nebo do secretu FTP_CERT_SHA1.
+#
 # Postup: 1) stáhne data/cases.json ze serveru a převezme případy schválené v administraci,
 #         2) sestaví index.html a případné změny uloží zpět do repozitáře,
 #         3) nahraje soubory na server. Nikdy nemaže soubory na serveru a nenahrává
@@ -40,6 +47,7 @@ jobs:
       LFTP_PASSWORD: ${{ secrets.FTP_PASSWORD || secrets.FTP_PASS }}
       FTP_DIR: ${{ secrets.FTP_DIR }}
       FTP_PROTOCOL: ${{ secrets.FTP_PROTOCOL }}
+      FTP_CERT_SHA1: ${{ secrets.FTP_CERT_SHA1 || '98:85:1F:18:63:51:14:BF:8A:59:4E:C9:AF:E9:1F:73:9D:CF:7D:28' }}
     steps:
       - name: Kontrola nastavení
         id: cfg
@@ -59,7 +67,7 @@ jobs:
         continue-on-error: true
         run: |
           echo | timeout 20 openssl s_client -connect "$FTP_HOST:21" -starttls ftp -servername "$FTP_HOST" -showcerts > /tmp/tls.txt 2>&1 || true
-          openssl x509 -in /tmp/tls.txt -noout -subject -issuer -dates -ext subjectAltName -fingerprint -sha1 -fingerprint -sha256 || cat /tmp/tls.txt
+          openssl x509 -in /tmp/tls.txt -noout -subject -issuer -dates -fingerprint -sha1 || cat /tmp/tls.txt
           echo "Certifikátů v řetězci: $(grep -c 'BEGIN CERTIFICATE' /tmp/tls.txt)"
           grep -E "^ *[0-9] s:|^ *i:|Verify return code|verify error" /tmp/tls.txt || true
 
@@ -71,6 +79,7 @@ jobs:
           {
             echo "set net:max-retries 3; set net:timeout 30"
             echo "set ftp:ssl-allow yes"
+            [ -n "$FTP_CERT_SHA1" ] && echo "set ssl:verify-certificate/$FTP_CERT_SHA1 no"
             [ "$proto" = "ftps" ] && echo "set ftp:ssl-force yes; set ftp:ssl-protect-data yes"
             [ "$proto" = "sftp" ] && echo "set sftp:auto-confirm yes"
             printf 'open --env-password -u "%s" %s://%s\n' "$FTP_USER" "$proto" "$FTP_HOST"
