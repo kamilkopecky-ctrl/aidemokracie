@@ -70,10 +70,10 @@ jobs:
           export LFTP_OPEN=$HOME/lftp-open
           lftp -c "source $LFTP_OPEN; pwd; cls -1" > /tmp/ftp-root.txt 2>&1 || { echo "::error::Přihlášení na FTP selhalo:"; cat /tmp/ftp-root.txt; exit 1; }
           # Najdi adresář aplikace (pozná se podle data/cases.json), ať nenahrajeme web jinam.
-          dir="${FTP_DIR%/}"
+          dir="${FTP_DIR%/}"; [ "$FTP_DIR" = "/" ] && dir="/"
           if [ -n "$dir" ]; then
             lftp -c "source $LFTP_OPEN; cls -1 '$dir/data/cases.json'" >/dev/null 2>&1 \
-              || { echo "::error::V FTP_DIR=$dir není data/cases.json – zkontrolujte cestu."; exit 1; }
+              || echo "::warning::V FTP_DIR=$dir zatím není data/cases.json – beru to jako první nasazení."
           elif lftp -c "source $LFTP_OPEN; cls -1 data/cases.json" >/dev/null 2>&1; then
             dir="."
           else
