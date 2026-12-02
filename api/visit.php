@@ -9,7 +9,7 @@ if (!$pdo) json_out(['total' => null]);
 try {
     if ($_SERVER['REQUEST_METHOD'] === 'POST' && !preg_match('/bot|crawl|spider|slurp|preview/i', $_SERVER['HTTP_USER_AGENT'] ?? '')) {
         $day = date('Y-m-d');
-        $hash = hash('sha256', ($_SERVER['REMOTE_ADDR'] ?? '') . '|' . ($_SERVER['HTTP_USER_AGENT'] ?? '') . '|' . $day . '|' . config()['salt']);
+        $hash = hash('sha256', ($_SERVER['REMOTE_ADDR'] ?? '') . '|' . ($_SERVER['HTTP_USER_AGENT'] ?? '') . '|' . $day . '|' . app_salt());
         $ins = $pdo->prepare('INSERT IGNORE INTO visit_seen (hash, day) VALUES (?, ?)');
         $ins->execute([$hash, $day]);
         if ($ins->rowCount() > 0) {

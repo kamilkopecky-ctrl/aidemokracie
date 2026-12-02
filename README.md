@@ -24,13 +24,14 @@ Nic se nezveřejní bez lidského schválení.
 
 ## Nasazení na e-bezpeci.cz/aidemokracie
 1. Nahrajte složku do `/aidemokracie/`.
-2. Vytvořte databázi a spusťte `sql/schema.sql`.
+2. Vytvořte prázdnou databázi. Tabulky se vytvoří samy při prvním připojení.
 3. Zkopírujte `api/config.sample.php` jako `api/config.php` a vyplňte:
    - přístup k DB,
    - klíč OpenAI API (`openai_key`) a případně model (`openai_model`, výchozí `gpt-5.4-mini`),
    - hash hesla do administrace: `php -r "echo password_hash('heslo', PASSWORD_DEFAULT);"`,
-   - náhodný `salt`.
-4. Nastavte webovému serveru zápis do `data/` a `cache/`.
+   - `salt` můžete nechat výchozí, aplikace si vygeneruje vlastní.
+4. Nastavte webovému serveru zápis do `data/` a `cache/`. Ve `cache/` se ukládá i přihlášení do administrace.
+   Kontrolu instalace provede `kontrola.php` (po použití ho smažte).
 5. Nastavte cron:
 ```cron
 7 */3 * * *  php /cesta/aidemokracie/cron/collect.php  >/dev/null

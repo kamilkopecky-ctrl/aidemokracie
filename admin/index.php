@@ -2,8 +2,18 @@
 // Redakční administrace: kontrola návrhů od AI, úprava a schválení případů do data/cases.json.
 declare(strict_types=1);
 require __DIR__ . '/../api/lib.php';
-session_set_cookie_params(['httponly' => true, 'samesite' => 'Strict', 'secure' => !empty($_SERVER['HTTPS'])]);
+// sessions ukládáme do chráněné složky projektu (hosting s open_basedir nepovoluje systémovou)
+$sessDir = ROOT . '/cache/sessions';
+if (!is_dir($sessDir)) @mkdir($sessDir, 0770, true);
+if (is_dir($sessDir) && is_writable($sessDir)) session_save_path($sessDir);
+session_set_cookie_params(['httponly' => true, 'samesite' => 'Strict', 'secure' => !empty($_SERVER['HTTPS']), 'path' => dirname($_SERVER['SCRIPT_NAME']) . '/']);
 session_start();
+set_exception_handler(function (Throwable $e) {
+    http_response_code(500);
+    header('Content-Type: text/plain; charset=utf-8');
+    echo "Chyba administrace: " . (!empty($_SESSION['ok']) ? $e->getMessage() : 'neočekávaná chyba') . "\nPodrobnosti jsou v chybovém logu serveru. Pomoci může kontrola.php.";
+    error_log('aidemo admin: ' . $e);
+});
 header('X-Frame-Options: DENY');
 header("Content-Security-Policy: default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:");
 
@@ -36,6 +46,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
         $msg = 'Zamítnuto.';
     } elseif ($_POST['action'] === 'approve') {
         $row = $pdo->prepare('SELECT * FROM candidates WHERE id=?'); $row->execute([$id]); $row = $row->fetch();
+        if (!$row) { $msg = 'Návrh nebyl nalezen (možná už byl zpracován).'; goto done; }
         $f = fn($k) => trim((string)($_POST[$k] ?? ''));
         $data = read_json('data/cases.json');
         $slug = strtolower(preg_replace('/[^a-z0-9]+/i', '-', iconv('UTF-8', 'ASCII//TRANSLIT', $f('name_en')) ?: 'case'));
@@ -64,6 +75,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
     }
 }
 
+done:
 $view = $_GET['v'] ?? 'candidate';
 $rows = $pdo->prepare('SELECT * FROM candidates WHERE status=? ORDER BY published DESC LIMIT 100'); $rows->execute([$view]); $rows = $rows->fetchAll();
 $counts = $pdo->query('SELECT status, COUNT(*) n FROM candidates GROUP BY status')->fetchAll(PDO::FETCH_KEY_PAIR);

@@ -63,7 +63,15 @@ if ($cfg) {
                 line(true, 'připojení k databázi funguje');
                 $tables = $pdo->query('SHOW TABLES')->fetchAll(PDO::FETCH_COLUMN);
                 $need = is_file($root . '/admin/index.php') ? array('visits_daily', 'visit_seen', 'candidates') : array('visits_daily', 'visit_seen', 'acled_stats');
-                foreach ($need as $t) line(in_array($t, $tables, true), "tabulka $t" . (in_array($t, $tables, true) ? '' : '  → spusťte sql/schema.sql (např. v phpMyAdminu → Import)'));
+                $missing = array_diff($need, $tables);
+                if ($missing && is_file($root . '/sql/schema.sql')) {
+                    // tabulky vytvoříme rovnou (totéž dělá aplikace při prvním připojení)
+                    $body = preg_replace('/^\s*--.*$/m', '', file_get_contents($root . '/sql/schema.sql'));
+                    foreach (array_filter(array_map('trim', explode(';', $body))) as $stmt) $pdo->exec($stmt);
+                    $tables = $pdo->query('SHOW TABLES')->fetchAll(PDO::FETCH_COLUMN);
+                    echo "[ .. ] chybějící tabulky byly právě vytvořeny\n";
+                }
+                foreach ($need as $t) line(in_array($t, $tables, true), "tabulka $t" . (in_array($t, $tables, true) ? '' : '  → databázový uživatel nemá právo vytvářet tabulky (CREATE) – povolte ho v administraci hostingu'));
             } catch (Throwable $e) {
                 $m = $e->getMessage();
                 $hint = stripos($m, 'Access denied') !== false ? 'špatné jméno nebo heslo k databázi'
@@ -75,7 +83,7 @@ if ($cfg) {
     }
     // 6. Klíče (jen zda jsou vyplněné)
     if (array_key_exists('openai_key', $cfg)) line(!empty($cfg['openai_key']) ? true : null, 'openai_key ' . (!empty($cfg['openai_key']) ? 'je vyplněný' : 'není vyplněný (bez něj nepoběží AI předtřídění)'));
-    if (array_key_exists('salt', $cfg)) line(strpos((string)$cfg['salt'], 'ZMENTE') === false ? true : null, 'salt ' . (strpos((string)$cfg['salt'], 'ZMENTE') === false ? 'je nastavený' : 'je stále výchozí – změňte na náhodný řetězec'));
+    if (array_key_exists('salt', $cfg)) line(true, 'salt ' . (strpos((string)$cfg['salt'], 'ZMENTE') === false ? 'je nastavený' : 'je výchozí – aplikace si vygeneruje vlastní náhodný (cache/.salt)'));
 }
 
 // 7. Zápis do složek
@@ -86,8 +94,9 @@ foreach (array('data', 'cache') as $d) {
 
 // 8. Session (přihlášení do administrace)
 if (is_file($root . '/admin/index.php')) {
-    $sp = session_save_path() ?: sys_get_temp_dir();
-    line(is_writable($sp) ? true : null, "úložiště session ($sp)" . (is_writable($sp) ? '' : ' není zapisovatelné – přihlášení nemusí fungovat'));
+    $sp = $root . '/cache/sessions';
+    if (!is_dir($sp)) @mkdir($sp, 0770, true);
+    line(is_dir($sp) && is_writable($sp), 'úložiště přihlášení cache/sessions/' . ((is_dir($sp) && is_writable($sp)) ? '' : ' není zapisovatelné  → povolte zápis do složky cache/'));
 }
 
 // 9. Kontrola syntaxe PHP souborů na této verzi PHP
