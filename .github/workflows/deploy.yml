@@ -54,6 +54,15 @@ jobs:
       - uses: actions/checkout@v4
         if: steps.cfg.outputs.ok == 'true'
 
+      - name: Certifikát FTP serveru (jen výpis)
+        if: steps.cfg.outputs.ok == 'true' && env.FTP_PROTOCOL != 'sftp'
+        continue-on-error: true
+        run: |
+          echo | timeout 20 openssl s_client -connect "$FTP_HOST:21" -starttls ftp -servername "$FTP_HOST" -showcerts > /tmp/tls.txt 2>&1 || true
+          openssl x509 -in /tmp/tls.txt -noout -subject -issuer -dates -ext subjectAltName -fingerprint -sha1 -fingerprint -sha256 || cat /tmp/tls.txt
+          echo "Certifikátů v řetězci: $(grep -c 'BEGIN CERTIFICATE' /tmp/tls.txt)"
+          grep -E "^ *[0-9] s:|^ *i:|Verify return code|verify error" /tmp/tls.txt || true
+
       - name: Příprava lftp
         if: steps.cfg.outputs.ok == 'true'
         run: |
