@@ -2,7 +2,12 @@
 // Zkopírujte jako api/config.php a vyplňte. config.php NEVKLÁDEJTE do Gitu.
 return [
     'db' => ['dsn' => 'mysql:host=localhost;dbname=aidemokracie;charset=utf8mb4', 'user' => 'aidemo', 'pass' => ''],
-    // Anthropic API – předtřídění článků (https://console.anthropic.com/)
+    // AI předtřídění článků: 'openai' nebo 'anthropic'
+    'ai_provider'     => 'openai',
+    // OpenAI API (https://platform.openai.com/api-keys) – stačí levný model řady „mini“
+    'openai_key'      => '',
+    'openai_model'    => 'gpt-5.4-mini',
+    // Anthropic API (nepovinné, jen při ai_provider = 'anthropic')
     'anthropic_key'   => '',
     'anthropic_model' => 'claude-haiku-5-5',
     // Heslo do administrace: vygenerujte  php -r "echo password_hash('VaseHeslo', PASSWORD_DEFAULT);"

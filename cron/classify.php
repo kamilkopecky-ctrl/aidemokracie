@@ -1,12 +1,33 @@
 <?php
-// Cron (každou hodinu, po sběru): AI předtřídění nových kandidátů.
+// Cron (každou hodinu, po sběru): AI předtřídění nových kandidátů (OpenAI, případně Anthropic).
 //   37 * * * * php /cesta/aidemokracie/cron/classify.php
 // Model posoudí, zda článek popisuje skutečný volební případ s AI, a navrhne strukturovaný záznam.
 // Nic se nezveřejňuje automaticky – návrhy schvaluje redaktor v admin/.
 if (PHP_SAPI !== 'cli') { http_response_code(403); exit; }
 require __DIR__ . '/../api/lib.php';
 $cfg = config();
-if (!$cfg['anthropic_key']) exit("Chybí anthropic_key v api/config.php\n");
+$provider = $cfg['ai_provider'] ?? 'openai';
+if ($provider === 'openai' && empty($cfg['openai_key'])) exit("Chybí openai_key v api/config.php\n");
+if ($provider === 'anthropic' && empty($cfg['anthropic_key'])) exit("Chybí anthropic_key v api/config.php\n");
+
+/** Pošle dotaz zvolenému poskytovateli AI a vrátí textovou odpověď. */
+function ask_ai(string $system, string $user): string {
+    $cfg = config();
+    if (($cfg['ai_provider'] ?? 'openai') === 'anthropic') {
+        $body = json_encode(['model' => $cfg['anthropic_model'], 'max_tokens' => 900, 'system' => $system,
+            'messages' => [['role' => 'user', 'content' => $user]]], JSON_UNESCAPED_UNICODE);
+        $res = http_request('https://api.anthropic.com/v1/messages',
+            ['x-api-key: ' . $cfg['anthropic_key'], 'anthropic-version: 2023-06-01', 'content-type: application/json'], $body, 60);
+        return json_decode((string)$res, true)['content'][0]['text'] ?? '';
+    }
+    $body = json_encode(['model' => $cfg['openai_model'], 'max_completion_tokens' => 2000,
+        'response_format' => ['type' => 'json_object'],
+        'messages' => [['role' => 'system', 'content' => $system], ['role' => 'user', 'content' => $user]]], JSON_UNESCAPED_UNICODE);
+    $res = http_request('https://api.openai.com/v1/chat/completions',
+        ['Authorization: Bearer ' . $cfg['openai_key'], 'Content-Type: application/json'], $body, 90);
+    if ($res === null) error_log('aidemo: OpenAI API nevrátila odpověď (zkontrolujte klíč a název modelu)');
+    return json_decode((string)$res, true)['choices'][0]['message']['content'] ?? '';
+}
 $pdo = db() ?? exit("Chybí databáze\n");
 
 $existing = array_map(fn($c) => $c['id'] . ' | ' . $c['date'] . ' | ' . $c['name']['en'], read_json('data/cases.json')['cases'] ?? []);
@@ -32,11 +53,7 @@ foreach ($rows as $r) {
     if (preg_match('/<meta[^>]+(?:name|property)=["\'](?:og:)?description["\'][^>]+content=["\']([^"\']{20,})/i', $page, $m)) $desc = html_entity_decode($m[1]);
     $user = "Existing cases (id | date | name):\n" . implode("\n", $existing) .
             "\n\nArticle:\nTitle: {$r['title']}\nSource: {$r['source']}\nPublished: {$r['published']}\nURL: {$r['url']}\nDescription: $desc";
-    $body = json_encode(['model' => $cfg['anthropic_model'], 'max_tokens' => 900, 'system' => $system,
-        'messages' => [['role' => 'user', 'content' => $user]]], JSON_UNESCAPED_UNICODE);
-    $res = http_request('https://api.anthropic.com/v1/messages',
-        ['x-api-key: ' . $cfg['anthropic_key'], 'anthropic-version: 2023-06-01', 'content-type: application/json'], $body, 60);
-    $text = json_decode((string)$res, true)['content'][0]['text'] ?? '';
+    $text = ask_ai($system, $user);
     if (!preg_match('/\{.*\}/s', $text, $m) || !($j = json_decode($m[0], true))) { echo "? {$r['id']}\n"; continue; }
     $status = (!empty($j['is_case']) && empty($j['duplicate_of'])) ? 'candidate' : 'rejected_ai';
     $upd->execute([$status, json_encode($j, JSON_UNESCAPED_UNICODE), $r['id']]);

@@ -16,7 +16,7 @@ Institut výzkumu a vzdělávání v oblasti digitálních technologií a kyberb
 ## Automatizovaný sběr dat
 ```
 cron/collect.php   každé 3 h – Google News RSS podle vícejazyčných dotazů (api/config.php) → tabulka candidates
-cron/classify.php  každou hodinu – AI (Anthropic API) posoudí článek a navrhne záznam (země, datum, technika, účel,
+cron/classify.php  každou hodinu – AI (OpenAI API, volitelně Anthropic) posoudí článek a navrhne záznam (země, datum, technika, účel,
                    aktér, popis CZ/EN) a označí duplicity
 admin/             redaktor návrh ověří ve zdroji, opraví a schválí → zapíše se do data/cases.json (s zálohou)
 ```
@@ -27,7 +27,7 @@ Nic se nezveřejní bez lidského schválení.
 2. Vytvořte databázi a spusťte `sql/schema.sql`.
 3. Zkopírujte `api/config.sample.php` jako `api/config.php` a vyplňte:
    - přístup k DB,
-   - klíč Anthropic API,
+   - klíč OpenAI API (`openai_key`) a případně model (`openai_model`, výchozí `gpt-5.4-mini`),
    - hash hesla do administrace: `php -r "echo password_hash('heslo', PASSWORD_DEFAULT);"`,
    - náhodný `salt`.
 4. Nastavte webovému serveru zápis do `data/` a `cache/`.
