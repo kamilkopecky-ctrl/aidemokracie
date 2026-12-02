@@ -1,10 +1,12 @@
 # Nasazení na https://www.e-bezpeci.cz/aidemokracie/ přes FTP / FTPS / SFTP.
 #
 # Potřebné údaje v repozitáři: Settings → Secrets and variables → Actions → New repository secret
-#   FTP_HOST      server, např. ftp.e-bezpeci.cz
-#   FTP_USER      uživatel
-#   FTP_PASSWORD  heslo
-#   FTP_DIR       cesta k adresáři aplikace na FTP, např. /www/aidemokracie
+#   FTP_HOST      server, např. ftp.e-bezpeci.cz        (stačí i název FTP_SERVER)
+#   FTP_USER      uživatel                              (stačí i FTP_USERNAME / FTP_LOGIN)
+#   FTP_PASSWORD  heslo                                 (stačí i FTP_PASS)
+#   FTP_DIR       (nepovinné) cesta k adresáři aplikace, např. /www/aidemokracie.
+#                 Když chybí, workflow ji najde sám podle souboru aidemokracie/data/cases.json
+#                 (nebo data/cases.json přímo v kořeni FTP účtu).
 #   FTP_PROTOCOL  (nepovinné) ftp | ftps | sftp – výchozí ftp (šifruje přes TLS, pokud to server umí)
 #
 # Postup: 1) stáhne data/cases.json ze serveru a převezme případy schválené v administraci,
@@ -32,18 +34,18 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
-      FTP_HOST: ${{ secrets.FTP_HOST }}
-      FTP_USER: ${{ secrets.FTP_USER }}
-      FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
-      LFTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+      FTP_HOST: ${{ secrets.FTP_HOST || secrets.FTP_SERVER }}
+      FTP_USER: ${{ secrets.FTP_USER || secrets.FTP_USERNAME || secrets.FTP_LOGIN }}
+      FTP_PASSWORD: ${{ secrets.FTP_PASSWORD || secrets.FTP_PASS }}
+      LFTP_PASSWORD: ${{ secrets.FTP_PASSWORD || secrets.FTP_PASS }}
       FTP_DIR: ${{ secrets.FTP_DIR }}
       FTP_PROTOCOL: ${{ secrets.FTP_PROTOCOL }}
     steps:
       - name: Kontrola nastavení
         id: cfg
         run: |
-          if [ -z "$FTP_HOST" ] || [ -z "$FTP_USER" ] || [ -z "$FTP_PASSWORD" ] || [ -z "$FTP_DIR" ]; then
-            echo "::notice::Chybí FTP údaje v Secrets (FTP_HOST, FTP_USER, FTP_PASSWORD, FTP_DIR) – nasazení přeskočeno."
+          if [ -z "$FTP_HOST" ] || [ -z "$FTP_USER" ] || [ -z "$FTP_PASSWORD" ]; then
+            echo "::notice::Chybí FTP údaje v Secrets (FTP_HOST, FTP_USER, FTP_PASSWORD) – nasazení přeskočeno."
             echo "ok=false" >> "$GITHUB_OUTPUT"
           else
             echo "ok=true" >> "$GITHUB_OUTPUT"
@@ -65,12 +67,29 @@ jobs:
             printf 'open --env-password -u "%s" %s://%s\n' "$FTP_USER" "$proto" "$FTP_HOST"
           } > ~/lftp-open
           echo "LFTP_OPEN=$HOME/lftp-open" >> "$GITHUB_ENV"
+          export LFTP_OPEN=$HOME/lftp-open
+          lftp -c "source $LFTP_OPEN; pwd; cls -1" > /tmp/ftp-root.txt 2>&1 || { echo "::error::Přihlášení na FTP selhalo:"; cat /tmp/ftp-root.txt; exit 1; }
+          # Najdi adresář aplikace (pozná se podle data/cases.json), ať nenahrajeme web jinam.
+          dir="${FTP_DIR%/}"
+          if [ -n "$dir" ]; then
+            lftp -c "source $LFTP_OPEN; cls -1 '$dir/data/cases.json'" >/dev/null 2>&1 \
+              || { echo "::error::V FTP_DIR=$dir není data/cases.json – zkontrolujte cestu."; exit 1; }
+          elif lftp -c "source $LFTP_OPEN; cls -1 data/cases.json" >/dev/null 2>&1; then
+            dir="."
+          else
+            dir=$(lftp -c "source $LFTP_OPEN; find -d 5 ." 2>/dev/null | grep -E '(^|/)aidemokracie/data/cases\.json$' | head -1 | sed 's#/data/cases\.json$##')
+            if [ -z "$dir" ]; then
+              echo "::error::Adresář aplikace na FTP jsem nenašel. Nastavte secret FTP_DIR. Obsah kořene FTP:"; cat /tmp/ftp-root.txt; exit 1
+            fi
+          fi
+          echo "Adresář aplikace na FTP: $dir"
+          echo "APP_DIR=$dir" >> "$GITHUB_ENV"
 
       - name: Převzetí případů schválených na serveru
         if: steps.cfg.outputs.ok == 'true'
         run: |
           rm -f /tmp/server-cases.json
-          lftp -c "source $LFTP_OPEN; get '$FTP_DIR/data/cases.json' -o /tmp/server-cases.json" || echo "::warning::data/cases.json ze serveru se nepodařilo stáhnout"
+          lftp -c "source $LFTP_OPEN; get '$APP_DIR/data/cases.json' -o /tmp/server-cases.json" || echo "::warning::data/cases.json ze serveru se nepodařilo stáhnout"
           n=$(python3 scripts/merge_server.py /tmp/server-cases.json)
           echo "Převzato ze serveru: $n"
           python3 scripts/build.py
@@ -89,5 +108,5 @@ jobs:
             --exclude ^scripts/ --exclude ^src/ --exclude ^cache/ \
             --exclude ^kontrola\.php$ --exclude ^README\.md$ \
             --exclude ^api/config\.php$ --exclude ^data/backup- --exclude \.tmp$ \
-            ./ '$FTP_DIR'"
+            ./ '$APP_DIR'"
           echo "Nasazeno: https://www.e-bezpeci.cz/aidemokracie/"
