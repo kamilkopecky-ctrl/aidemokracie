@@ -18,6 +18,94 @@
 <style>
 /*__CSS__*/
 /* ── AI a demokracie – doplňky ── */
+/* ── Klíčové případy ── */
+#flatMap .mk.feat{stroke:var(--gold);stroke-width:2}
+.featured{border:1px solid color-mix(in srgb,var(--gold) 45%,var(--line2));background:color-mix(in srgb,var(--gold) 7%,var(--panel));border-radius:var(--r);padding:9px 10px 6px}
+.featured h3{margin:0 0 6px;font:700 10.5px var(--fd);letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+.featured button{display:flex;align-items:center;gap:8px;width:100%;text-align:left;border:0;border-top:1px solid var(--line);background:none;padding:6px 2px;cursor:pointer;font-size:12px;color:var(--soft)}
+.featured button:first-of-type{border-top:0}
+.featured button:hover,.featured button.on{color:var(--text)}
+.featured button .y{margin-left:auto;font:600 10px var(--fd);color:var(--muted);flex:none}
+.featured button i{width:7px;height:7px;border-radius:50%;background:var(--c);flex:none}
+.star{color:var(--gold);margin-right:3px}
+/* ── Tabulka ── */
+#tableView{display:none;position:absolute;inset:0 0 104px 0;overflow:auto;padding:0 18px 10px;z-index:2}
+.mode-table #tableView{display:block}
+.mode-table #globeCanvas,.mode-table #flatMap,.mode-table .legend,.mode-table .map-controls,.mode-table .regions{display:none!important}
+.ctable{width:100%;border-collapse:separate;border-spacing:0;font-size:12.5px;background:var(--panel);border:1px solid var(--line2)}
+.ctable th{position:sticky;top:0;z-index:1;background:var(--panel2);text-align:left;padding:8px 9px;font:600 10px var(--fd);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--line2);white-space:nowrap;cursor:pointer;user-select:none}
+.ctable th:hover,.ctable th.on{color:var(--text)}
+.ctable th.on::after{content:" ▾"}.ctable th.on.asc::after{content:" ▴"}
+.ctable td{padding:7px 9px;border-bottom:1px solid var(--line);vertical-align:top;color:var(--soft)}
+.ctable tr{cursor:pointer}
+.ctable tbody tr:hover td{background:color-mix(in srgb,var(--accent) 7%,transparent)}
+.ctable tr.sel td{background:color-mix(in srgb,var(--accent) 15%,transparent)}
+.ctable tr.feat td:first-child{box-shadow:inset 3px 0 0 var(--gold)}
+.ctable td.nm b{color:var(--text);font-weight:600}.ctable td.nm small{display:block;color:var(--muted);font-size:11px}
+.ctable td.dt{white-space:nowrap;font-variant-numeric:tabular-nums}
+.ctable .tdot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--c);margin-right:6px}
+.ctable .ic{color:var(--muted);text-align:center}
+.tview-empty{padding:30px;text-align:center;color:var(--muted)}
+.tcap{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;min-height:54px;padding:14px 170px 0 0;margin-bottom:8px}
+.tcap h2{margin:0;font:700 17px var(--fd);text-transform:uppercase;letter-spacing:.04em;color:var(--text)}
+.tcap span{font-size:12px;color:var(--muted)}
+.mode-table .side-tab{top:14px}
+@media(max-width:800px){#tableView{padding:0 8px 8px;bottom:84px}.ctable .hm{display:none}}
+/* ── Světlý režim ── */
+:root{--gold:#fbbf24;--panel2:#0f1d30}
+html[data-theme=light]{color-scheme:light;--bg:#eef2f7;--panel:#ffffff;--panel2:#f3f5f9;--line:#dde3ec;--line2:#c5cfdc;--muted:#5d6b7e;--soft:#2f3e52;--text:#0d1828;
+  --accent:#7c3aed;--gold:#b45309}
+html[data-theme=light] header{background:#ffffffee}
+html[data-theme=light] .mark{border-color:#c4b5fd;background:linear-gradient(145deg,#f5f0ff,#ede4ff)}
+html[data-theme=light] .eyebrow,html[data-theme=light] .region-tag{color:#5f7490}
+html[data-theme=light] .seg{background:#fff}
+html[data-theme=light] .seg button.on{color:#fff}
+html[data-theme=light] .kpi,html[data-theme=light] .kpi.static:hover{background:#fff;box-shadow:0 0 0 1px var(--line)}
+html[data-theme=light] main.app{background:radial-gradient(ellipse 60% 70% at 50% 50%,#ffffff 0,#f1f4f9 45%,var(--bg) 100%)}
+html[data-theme=light] .stage::before{background-image:linear-gradient(#0d18280a 1px,transparent 1px),linear-gradient(90deg,#0d18280a 1px,transparent 1px)}
+html[data-theme=light] #flatMap .sphere{fill:#e4edf6}
+html[data-theme=light] #flatMap .grat{stroke:#0d182812}
+html[data-theme=light] #flatMap .land{fill:#ffffff;stroke:#9fb0c4}
+html[data-theme=light] #flatMap .mk{stroke:#fff}
+html[data-theme=light] #flatMap .mk.sel{stroke:#0d1828}
+html[data-theme=light] #flatMap .lbl{fill:#0d1828;stroke:#ffffff}
+html[data-theme=light] .panel-glass{background:#ffffffe6}
+html[data-theme=light] .cbtn{background:#ffffffe6}
+html[data-theme=light] .cbtn:hover{background:#f3f0ff}
+html[data-theme=light] .side-tab{background:#fffffff0}
+html[data-theme=light] .side-tab b,html[data-theme=light] .bar .inst-mark{color:#fff}
+html[data-theme=light] .bar{background:#ffffff}
+html[data-theme=light] .side{background:linear-gradient(180deg,#fbfcfef7,#f4f6faf7)}
+html[data-theme=light] .side .foot-data,html[data-theme=light] .stamp,html[data-theme=light] .method{color:#617389}
+html[data-theme=light] .method strong{color:#2f3e52}
+html[data-theme=light] .dl,html[data-theme=light] .filter{background:#fff}
+html[data-theme=light] .filter.active{color:var(--text);background:color-mix(in srgb,var(--c) 16%,#fff)}
+html[data-theme=light] .search,html[data-theme=light] select.sort{background:#fff}
+html[data-theme=light] .search input::placeholder{color:#8a98aa}
+html[data-theme=light] .item{background:#fff}
+html[data-theme=light] .item:hover,html[data-theme=light] .item.selected{border-color:#a78bfa;background:#faf7ff}
+html[data-theme=light] .item p,html[data-theme=light] .detail p{color:#3c4b5f}
+html[data-theme=light] .detail{background:linear-gradient(170deg,#ffffff,#f6f3ff)}
+html[data-theme=light] .stat,html[data-theme=light] .box{background:#f6f8fb}
+html[data-theme=light] .stat label{color:#5f7490}
+html[data-theme=light] .detail-nav button{background:#fff}
+html[data-theme=light] .modal{background:#0d182866}
+html[data-theme=light] .modal-box{background:#fff}
+html[data-theme=light] .modal-box p,html[data-theme=light] .modal-box li,html[data-theme=light] .modal-box td{color:#2f3e52}
+html[data-theme=light] .modal-box th{color:#5f7490}
+html[data-theme=light] .cite{background:#f6f8fb}
+html[data-theme=light] .toast{background:#fffffff0;border-color:var(--line2)}
+html[data-theme=light] .tooltip{background:#fff;border-color:var(--line2);color:var(--text);box-shadow:0 8px 25px #0d182826}
+html[data-theme=light] .tooltip small{color:#5d6b7e}
+html[data-theme=light] .side::-webkit-scrollbar-thumb{background:#c5cfdc}
+html[data-theme=light] .timeline-bar{background:linear-gradient(0deg,#eef2f7f5 60%,#eef2f700)}
+html[data-theme=light] .tl-play{background:#fff}
+html[data-theme=light] .tl-col .base{background:#c5cfdc}
+html[data-theme=light] .tl-col em,html[data-theme=light] .chips-row .lab{color:#5f7490}
+html[data-theme=light] .legend .scale i{background:linear-gradient(90deg,#efe4ff,#a855f7,#6b21a8)}
+html[data-theme=light] .tbadge{color:var(--soft)}
+html[data-theme=light] .media figure,html[data-theme=light] .media img{background:#f3f5f9}
+html[data-theme=light] .sister{color:#c2253a!important}
 .media{margin:12px 0 4px;display:grid;gap:8px}
 .media figure{margin:0;border:1px solid var(--line2);background:#060c16}
 .media button{display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in}
@@ -67,7 +155,8 @@
   </a>
   <div class="kpis" id="kpis" role="group"></div>
   <div class="hright">
-    <div class="seg" id="viewSeg"><button data-view="globe" data-i="viewGlobe"></button><button data-view="map" data-i="viewMap"></button></div>
+    <div class="seg" id="viewSeg"><button data-view="globe" data-i="viewGlobe"></button><button data-view="map" data-i="viewMap"></button><button data-view="table" data-i="viewTable"></button></div>
+    <button class="hbtn" id="themeBtn" data-t="theme" aria-pressed="false">☀</button>
     <button class="hbtn" data-method data-i="methodBtn"></button>
     <div class="seg" id="langSeg"><button data-lang="cs">CZ</button><button data-lang="en">EN</button></div>
   </div>
@@ -77,6 +166,7 @@
   <div class="stage" id="stage">
     <div id="globeCanvas"></div>
     <div id="flatMap"></div>
+    <div id="tableView"></div>
     <div class="ftip" id="ftip"></div>
     <div class="regions"><div class="seg" id="regionSeg"></div></div>
     <div class="map-controls">
@@ -107,6 +197,7 @@
     <div class="chips-row" id="fActor"></div>
     <div class="search-row"><label class="search"><span>⌕</span><input id="search" type="search"></label><select class="sort" id="sort"></select></div>
     <section class="detail cut" id="detail" aria-live="polite"></section>
+    <div class="featured" id="featured" hidden></div>
     <div class="conflict-list" id="list"></div>
     <div class="method"><strong data-i="howTitle"></strong><span data-i="howText"></span> <button class="linkbtn" data-method data-i="methodMore"></button><div class="stamp" id="stamp"></div></div>
     <div class="foot-data" data-i="footData"></div>
@@ -150,7 +241,7 @@ cs:{
   stamp:'Data k {d} · databáze se průběžně doplňuje',
   footData:'Zdroje: ověřovatelé faktů a média uvedená u případů; inspirace a srovnání: GMF Spitting Images, Political Deepfakes Incidents Database (Purdue), AI Incident Database, OECD AI Incidents Monitor.',
   instName:'Institut výzkumu a vzdělávání v oblasti digitálních technologií a kyberbezpečnosti',instFaculty:'Pedagogická fakulta Univerzity Palackého v Olomouci',
-  sister:'Atlas konfliktů ↗',visits:'Návštěvy',close:'Zavřít',mediaSrc:'Zdroj',mediaHint:'Ukázka manipulovaného obsahu – nejde o skutečný záznam.',
+  sister:'Atlas konfliktů ↗',visits:'Návštěvy',close:'Zavřít',viewTable:'Tabulka',tblTitle:'Tabulka incidentů',tblHint:'řadíte kliknutím na záhlaví, detail otevřete kliknutím na řádek',theme:'Světlý / tmavý režim',featured:'Klíčové případy',featuredT:'Klíčový případ',tbl:{date:'Datum',country:'Země',name:'Případ',type:'Technika',purpose:'Účel',actor:'Aktér',cert:'Ověření',media:'Obr.'},mediaSrc:'Zdroj',mediaHint:'Ukázka manipulovaného obsahu – nejde o skutečný záznam.',
   dlErr:'Stažení se nepodařilo – v náhledu ho prohlížeč blokuje, na webu funguje.',globeErr:'Globus se nenačetl, zkontrolujte připojení k internetu.',
   csv:['id','datum','zeme','volby','nazev','technika','ucel','akter','prisouzeny_puvod','overeni','shrnuti','zdroje'],
 },
@@ -174,7 +265,7 @@ en:{
   stamp:'Data as of {d} · the database is continuously updated',
   footData:'Sources: fact-checkers and media listed with each case; inspiration and comparison: GMF Spitting Images, Political Deepfakes Incidents Database (Purdue), AI Incident Database, OECD AI Incidents Monitor.',
   instName:'Institute for Research and Education in Digital Technologies and Cybersecurity',instFaculty:'Faculty of Education, Palacký University Olomouc',
-  sister:'Conflict Atlas ↗',visits:'Visits',close:'Close',mediaSrc:'Source',mediaHint:'Example of manipulated content – not a genuine record.',
+  sister:'Conflict Atlas ↗',visits:'Visits',close:'Close',viewTable:'Table',tblTitle:'Incident table',tblHint:'click a header to sort, a row to open the detail',theme:'Light / dark mode',featured:'Key cases',featuredT:'Key case',tbl:{date:'Date',country:'Country',name:'Case',type:'Technique',purpose:'Purpose',actor:'Actor',cert:'Verification',media:'Img'},mediaSrc:'Source',mediaHint:'Example of manipulated content – not a genuine record.',
   dlErr:'Download failed – the preview blocks it; it works on the website.',globeErr:'The globe failed to load – check your internet connection.',
   csv:['id','date','country','election','name','technique','purpose','actor','attributed_origin','verification','summary','sources'],
 }};
@@ -246,7 +337,7 @@ const IMG='https://unpkg.com/three-globe@2.45.7/example/img/';
 
 /* ═════════════ STAV ═════════════ */
 let DATA=JSON.parse(document.getElementById('embedded-cases').textContent);
-const state={lang:'cs',view:'globe',type:'all',purpose:'all',actor:'all',query:'',sort:'newest',selectedId:null,upTo:null,quarter:null,autoRotate:true,touring:false};
+const state={theme:'dark',tsort:{k:'date',dir:-1},lang:'cs',view:'globe',type:'all',purpose:'all',actor:'all',query:'',sort:'newest',selectedId:null,upTo:null,quarter:null,autoRotate:true,touring:false};
 let globe=null,countryFeatures=[],flat=null,flatFeatures=null,tourTimer=null,playTimer=null,QUARTERS=[];
 
 /* ═════════════ POMOCNÉ ═════════════ */
@@ -338,15 +429,21 @@ function renderHist(){
 const tbadge=c=>`<span class="tbadge" style="--c:${TCOL[c.type]}"><i></i>${t('type')[c.type]}</span>`;
 function render(){
   const data=visible();
+  renderFeatured(data);
   $('#count').textContent=plural(data.length,W.cases);$('#sideTabCount').textContent=data.length;
   $('#list').innerHTML=data.length?data.map(c=>`<article class="item ${state.selectedId===c.id?'selected':''}" data-id="${c.id}" style="--c:${TCOL[c.type]}" tabindex="0">
-    <div class="item-title"><strong>${flagImg(c.country,18)} ${safe(L(c.name))}</strong>${tbadge(c)}</div>
+    <div class="item-title"><strong>${c.featured?`<span class="star" title="${t('featuredT')}">★</span>`:''}${flagImg(c.country,18)} ${safe(L(c.name))}</strong>${tbadge(c)}</div>
     <div class="meta"><span>${fdateShort(c.date)}</span><span>${t('purpose')[c.purpose]}</span><span>${t('actor')[c.actor]}${c.foreign?' ('+safe(countryName(c.foreign))+')':''}</span><span class="badge ${c.certainty==='confirmed'?'official':'suspected'}">${t('cert')[c.certainty]}</span></div>
     <p>${safe(L(c.summary))}</p></article>`).join(''):`<div class="empty">${t('empty')}</div>`;
   document.querySelectorAll('.item').forEach(el=>{el.onclick=()=>{stopTour();select(el.dataset.id,true)};el.onkeydown=e=>{if(e.key==='Enter')select(el.dataset.id,true)}});
   renderKpis();renderHist();
   if(state.selectedId&&!data.some(c=>c.id===state.selectedId)){select(null,false);return}
   updateViz();
+}
+function renderFeatured(data){const box=$('#featured'),f=data.filter(c=>c.featured).sort((a,b)=>a.date.localeCompare(b.date));
+  box.hidden=!f.length||!!state.query.trim();if(box.hidden)return;
+  box.innerHTML=`<h3>★ ${t('featured')}</h3>`+f.map(c=>`<button data-id="${c.id}" class="${c.id===state.selectedId?'on':''}" style="--c:${TCOL[c.type]}"><i></i>${flagImg(c.country,16)} ${safe(L(c.name).replace(/^[^:]{1,40}:\s*/,''))}<span class="y">${c.date.slice(0,4)}</span></button>`).join('');
+  box.querySelectorAll('button').forEach(b=>b.onclick=()=>{stopTour();select(b.dataset.id,true)});
 }
 function select(id,fly){
   state.selectedId=id;const d=$('#detail');
@@ -377,7 +474,7 @@ function mediaHtml(c){const m=(c.media||[]).filter(x=>x&&x.src&&/^media\/[\w.-]+
   return `<div class="media">${m.map((x,i)=>`<figure><button type="button" data-media="${c.media.indexOf(x)}" title="${safe(t('mediaHint'))}"><img src="${safe(x.src)}" alt="${safe(x.caption?L(x.caption):L(c.name))}" loading="lazy"></button><figcaption>${mediaCap(x)}</figcaption></figure>`).join('')}</div>`}
 function openMedia(m){if(!m)return;const lb=$('#lightbox');lb.querySelector('img').src=m.src;lb.querySelector('img').alt=m.caption?L(m.caption):'';lb.querySelector('figcaption').innerHTML=mediaCap(m)+' · '+safe(t('mediaHint'));lb.classList.add('open')}
 function step(dir){const list=visible();if(!list.length)return;const i=list.findIndex(x=>x.id===state.selectedId);select(list[i<0?(dir>0?0:list.length-1):(i+dir+list.length)%list.length].id,true)}
-function setHash(){const u=new URL(location);u.hash=state.selectedId||'';u.searchParams.set('lang',state.lang);if(state.view==='map')u.searchParams.set('view','map');else u.searchParams.delete('view');history.replaceState(null,'',u)}
+function setHash(){const u=new URL(location);u.hash=state.selectedId||'';u.searchParams.set('lang',state.lang);if(state.view!=='globe')u.searchParams.set('view',state.view);else u.searchParams.delete('view');if(state.theme==='light')u.searchParams.set('theme','light');else u.searchParams.delete('theme');history.replaceState(null,'',u)}
 
 /* ═════════════ STAŽENÍ ═════════════ */
 function downloadBlob(name,text,type){try{const b=new Blob([text],{type});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}catch(e){toast(t('dlErr'))}}
@@ -388,17 +485,34 @@ function exportJson(){downloadBlob(`aidemokracie-${new Date().toISOString().slic
 
 /* ═════════════ VIZUALIZACE ═════════════ */
 const countryCounts=()=>{const m=new Map();visible().forEach(c=>{const n=ISO2NUM[c.country];if(n)m.set(n,(m.get(n)||0)+1)});return m};
-const choro=n=>{const k=Math.min(1,n/4);return d3.color(d3.interpolateRgb('#3b2266','#e879f9')(k)).formatHex()};
+const choro=n=>{const k=Math.min(1,n/4);return d3.color(state.theme==='light'&&state.view==='map'?d3.interpolateRgb('#efe4ff','#7e22ce')(k):d3.interpolateRgb('#3b2266','#e879f9')(k)).formatHex()};
 function arcsFor(data){return data.filter(c=>c.foreign&&CAPITAL[c.foreign]).map(c=>{const o=CAPITAL[c.foreign],p=posOf(c);return {c,sLat:o[0],sLng:o[1],eLat:p[0],eLng:p[1]}})}
 const tipHtml=c=>`<div class="tooltip"><b>${safe(L(c.name))}</b><br><small>${t('type')[c.type]} · ${fdateShort(c.date)} · ${safe(countryName(c.country))}</small></div>`;
 function countryTip(f,n){const list=visible().filter(c=>ISO2NUM[c.country]===f.id);return `<div class="tooltip"><b>${safe(list[0]?countryName(list[0].country):f.properties.name)}</b> – ${plural(n,W.cases)}<br><small>${list.slice(0,4).map(c=>'• '+safe(L(c.name))).join('<br>')}</small></div>`}
-function updateViz(){if(state.view==='map')renderFlat();else updateGlobe()}
+function updateViz(){if(state.view==='map')renderFlat();else if(state.view==='table')renderTable();else updateGlobe()}
+function renderTable(){
+  const el=$('#tableView');if(state.view!=='table')return;const {k,dir}=state.tsort;
+  const key={date:c=>c.date,country:c=>countryName(c.country),name:c=>L(c.name),type:c=>t('type')[c.type],purpose:c=>t('purpose')[c.purpose],actor:c=>t('actor')[c.actor],cert:c=>t('cert')[c.certainty],media:c=>(c.media||[]).length?1:0}[k];
+  const data=visible().slice().sort((a,b)=>{const x=key(a),y=key(b);return (typeof x==='number'?x-y:String(x).localeCompare(String(y),locale()))*dir||b.date.localeCompare(a.date)});
+  if(!data.length){el.innerHTML=`<div class="tcap"><h2>${t('tblTitle')}</h2></div><div class="tview-empty">${t('empty')}</div>`;return}
+  const th=(c,cls='')=>`<th data-k="${c}" class="${cls} ${k===c?'on'+(dir>0?' asc':''):''}">${t('tbl')[c]}</th>`;
+  el.innerHTML=`<div class="tcap"><h2>${t('tblTitle')}</h2><span>${plural(data.length,W.cases)} · ${t('tblHint')}</span></div><table class="ctable"><thead><tr>${th('date')}${th('country')}${th('name')}${th('type')}${th('purpose','hm')}${th('actor','hm')}${th('cert','hm')}${th('media','hm')}</tr></thead><tbody>`+
+    data.map(c=>`<tr data-id="${c.id}" class="${c.featured?'feat':''} ${c.id===state.selectedId?'sel':''}">
+      <td class="dt">${fdateShort(c.date)}</td><td>${flagImg(c.country,18)} ${safe(countryName(c.country))}</td>
+      <td class="nm"><b>${c.featured?`<span class="star" title="${t('featuredT')}">★</span>`:''}${safe(L(c.name))}</b><small>${safe(L(c.election))}</small></td>
+      <td><span class="tdot" style="--c:${TCOL[c.type]}"></span>${t('type')[c.type]}</td><td class="hm">${t('purpose')[c.purpose]}</td>
+      <td class="hm">${t('actor')[c.actor]}${c.foreign?' ('+safe(countryName(c.foreign))+')':''}</td>
+      <td class="hm"><span class="badge ${c.certainty==='confirmed'?'official':'suspected'}">${t('cert')[c.certainty]}</span></td>
+      <td class="hm ic">${(c.media||[]).length?'▣':''}</td></tr>`).join('')+`</tbody></table>`;
+  el.querySelectorAll('th').forEach(h=>h.onclick=()=>{const n=h.dataset.k;state.tsort=state.tsort.k===n?{k:n,dir:-state.tsort.dir}:{k:n,dir:n==='date'?-1:1};renderTable()});
+  el.querySelectorAll('tbody tr').forEach(r=>r.onclick=()=>{select(r.dataset.id,false);setSide(true)});
+}
 function updateGlobe(){
   if(!globe)return;const data=visible(),sel=state.selectedId,cc=countryCounts();
   const recent=new Date(Date.now()-120*864e5).toISOString().slice(0,10);
   globe.pointsData(data.map(c=>{const p=posOf(c);return {...c,_lat:p[0],_lng:p[1]}}))
-    .pointColor(c=>TCOL[c.type]).pointAltitude(c=>c.id===sel?.09:.035).pointRadius(c=>c.id===sel?.6:.38);
-  globe.ringsData(data.filter(c=>c.id===sel||c.date>=recent).map(c=>{const p=posOf(c);return {...c,_lat:p[0],_lng:p[1]}}));
+    .pointColor(c=>TCOL[c.type]).pointAltitude(c=>c.id===sel?.09:c.featured?.055:.035).pointRadius(c=>c.id===sel?.6:c.featured?.5:.38);
+  globe.ringsData(data.filter(c=>c.id===sel||c.featured||c.date>=recent).map(c=>{const p=posOf(c);return {...c,_lat:p[0],_lng:p[1]}}));
   globe.arcsData(arcsFor(data));
   globe.polygonsData(countryFeatures)
     .polygonCapColor(f=>{const n=cc.get(f.id);return n?choro(n)+'b0':'rgba(0,0,0,0)'})
@@ -407,6 +521,7 @@ function updateGlobe(){
     .polygonAltitude(f=>cc.get(f.id)?.008:.004);
 }
 function focusOn(c){
+  if(state.view==='table'){$('#tableView').querySelector(`tr[data-id="${c.id}"]`)?.scrollIntoView({block:'nearest',behavior:'smooth'});return}
   const p=posOf(c);
   if(state.view==='map'){flatFit([[p[1]-14,p[0]-9],[p[1]+14,p[0]+9]]);return}
   if(!globe)return;globe.controls().autoRotate=false;
@@ -418,7 +533,7 @@ function goRegion(k){document.querySelectorAll('#regionSeg button').forEach(b=>b
 const homePov=()=>({lat:25,lng:10,altitude:innerWidth<700?3.1:2.3});
 function initGlobe(){
   if(typeof Globe==='undefined'){toast(t('globeErr'));return}
-  globe=Globe()($('#globeCanvas')).globeImageUrl(IMG+'earth-night.jpg').bumpImageUrl(IMG+'earth-topology.png')
+  globe=Globe()($('#globeCanvas')).globeImageUrl(IMG+(state.theme==='light'?'earth-blue-marble.jpg':'earth-night.jpg')).bumpImageUrl(IMG+'earth-topology.png')
     .backgroundColor('rgba(0,0,0,0)').showAtmosphere(true).atmosphereColor('#a855f7').atmosphereAltitude(.17)
     .pointLat('_lat').pointLng('_lng').pointResolution(6).pointsTransitionDuration(300)
     .pointLabel(tipHtml).onPointClick(c=>{stopTour();select(c.id,false)}).onPointHover(c=>{$('#globeCanvas').style.cursor=c?'pointer':''})
@@ -450,14 +565,14 @@ function scaleMarks(){if(!flat)return;const k=flat.k;
 function renderFlat(){
   if(!flat||state.view!=='map')return;const data=visible(),sel=state.selectedId,cc=countryCounts(),P=flat.proj;
   flat.land.selectAll('path').data(flatFeatures||countryFeatures,f=>f.id).join('path').attr('class',f=>'land'+(cc.get(f.id)?' hit':'')).attr('d',flat.path)
-    .style('fill',f=>{const n=cc.get(f.id);return n?choro(n):'#16293f'}).style('stroke',f=>cc.get(f.id)?'#f0abfc':'#5d7da3')
+    .style('fill',f=>{const n=cc.get(f.id);return n?choro(n):(state.theme==='light'?'#ffffff':'#16293f')}).style('stroke',f=>cc.get(f.id)?(state.theme==='light'?'#9333ea':'#f0abfc'):(state.theme==='light'?'#a9b8ca':'#5d7da3'))
     .on('mousemove',(e,f)=>{const n=cc.get(f.id);if(!n)return showTip(null);tipAt(e,countryTip(f,n))}).on('mouseleave',()=>showTip(null))
     .on('click',(e,f)=>{const list=visible().filter(c=>ISO2NUM[c.country]===f.id);if(list.length===1)select(list[0].id,false);else if(list.length){state.query=countryName(list[0].country);$('#search').value=state.query;setSide(true);render()}});
   const arcs=arcsFor(data).map(a=>{const s=P([a.sLng,a.sLat]),e=P([a.eLng,a.eLat]);const mx=(s[0]+e[0])/2,my=(s[1]+e[1])/2,dx=e[0]-s[0],dy=e[1]-s[1],d=Math.hypot(dx,dy);return {...a,d:`M${s[0]},${s[1]} Q${mx+dy*.25},${my-dx*.25-d*.08} ${e[0]},${e[1]}`}});
   flat.arcs.selectAll('path').data(arcs).join('path').attr('class','arc').attr('d',a=>a.d).attr('stroke','#ff6b8b');
-  const marks=data.map(c=>{const p=P([posOf(c)[1],posOf(c)[0]]);return {c,x:p[0],y:p[1],r:c.id===sel?8:5.5}});
+  const marks=data.map(c=>{const p=P([posOf(c)[1],posOf(c)[0]]);return {c,x:p[0],y:p[1],r:c.id===sel?8:c.featured?7:5.5}});
   flat.marks.selectAll('circle.pulse').data(marks.filter(m=>m.c.id===sel),m=>m.c.id).join('circle').attr('class','pulse').attr('cx',m=>m.x).attr('cy',m=>m.y).attr('stroke',m=>TCOL[m.c.type]);
-  flat.marks.selectAll('circle.mk').data(marks,m=>m.c.id).join('circle').attr('class',m=>'mk'+(m.c.id===sel?' sel':'')).attr('cx',m=>m.x).attr('cy',m=>m.y).attr('fill',m=>TCOL[m.c.type])
+  flat.marks.selectAll('circle.mk').data(marks,m=>m.c.id).join('circle').attr('class',m=>'mk'+(m.c.id===sel?' sel':'')+(m.c.featured?' feat':'')).attr('cx',m=>m.x).attr('cy',m=>m.y).attr('fill',m=>TCOL[m.c.type])
     .on('click',(e,m)=>{e.stopPropagation();select(m.c.id,false)}).on('mousemove',(e,m)=>tipAt(e,tipHtml(m.c))).on('mouseleave',()=>showTip(null));
   flat.labels.selectAll('text').data(flat.k>2.5?marks:marks.filter(m=>m.c.id===sel),m=>m.c.id).join('text').attr('class','lbl').text(m=>L(m.c.name));
   scaleMarks();
@@ -470,7 +585,7 @@ function sizeViz(){const s=$('#stage');if(globe)globe.width(s.clientWidth).heigh
 
 /* ═════════════ OVLÁDÁNÍ ═════════════ */
 function setSide(open){$('#app').classList.toggle('side-open',open);setTimeout(sizeViz,320)}
-function setView(v){state.view=v;document.body.classList.toggle('mode-map',v==='map');if(v==='map'){initFlat();globe?.pauseAnimation?.();flatResize()}else if(globe){globe.resumeAnimation?.();updateGlobe()}
+function setView(v){state.view=v;document.body.classList.toggle('mode-map',v==='map');document.body.classList.toggle('mode-table',v==='table');if(v==='map'){initFlat();globe?.pauseAnimation?.();flatResize()}else if(v==='table'){globe?.pauseAnimation?.();renderTable()}else if(globe){globe.resumeAnimation?.();updateGlobe()}
   document.querySelectorAll('#viewSeg button').forEach(b=>b.classList.toggle('on',b.dataset.view===v));setHash();savePrefs()}
 function startTour(){if(!visible().length)return;state.touring=true;$('#tour').textContent=t('tourStop');$('#tour').classList.add('on');step(1);tourTimer=setInterval(()=>step(1),5000)}
 function stopTour(){if(!state.touring)return;state.touring=false;clearInterval(tourTimer);$('#tour').textContent=t('tour');$('#tour').classList.remove('on')}
@@ -482,10 +597,15 @@ function togglePlay(){
     i++;if(i>=dates.length){stopPlay();setTimeout(()=>{state.upTo=null;render()},1500)}};
   tick();playTimer=setInterval(tick,1400);
 }
-function savePrefs(){try{localStorage.setItem('aidemo-prefs',JSON.stringify({lang:state.lang,view:state.view}))}catch(e){}}
+function savePrefs(){try{localStorage.setItem('aidemo-prefs',JSON.stringify({lang:state.lang,view:state.view,theme:state.theme}))}catch(e){}}
+function applyTheme(){const light=state.theme==='light';document.documentElement.dataset.theme=state.theme;
+  const b=$('#themeBtn');b.textContent=light?'☾':'☀';b.setAttribute('aria-pressed',light);
+  document.querySelector('meta[name=theme-color]')?.setAttribute('content',light?'#eef2f7':'#060c16');
+  if(globe){globe.globeImageUrl(IMG+(light?'earth-blue-marble.jpg':'earth-night.jpg')).atmosphereColor(light?'#8b5cf6':'#a855f7')}
+  updateViz()}
 function loadPrefs(){let s=null;try{s=JSON.parse(localStorage.getItem('aidemo-prefs')||'null')}catch(e){}
-  if(s){if(T[s.lang])state.lang=s.lang;if(s.view==='map')state.view='map'}else if(!/^(cs|sk)/.test(navigator.language||'cs'))state.lang='en';
-  const q=new URLSearchParams(location.search);if(T[q.get('lang')])state.lang=q.get('lang');if(q.get('view')==='map')state.view='map'}
+  if(s){if(T[s.lang])state.lang=s.lang;if(['map','table'].includes(s.view))state.view=s.view;if(s.theme==='light')state.theme='light'}else if(!/^(cs|sk)/.test(navigator.language||'cs'))state.lang='en';
+  const q=new URLSearchParams(location.search);if(T[q.get('lang')])state.lang=q.get('lang');if(['map','table'].includes(q.get('view')))state.view=q.get('view');if(['light','dark'].includes(q.get('theme')))state.theme=q.get('theme')}
 const visits={v:null};
 async function countVisit(){if(location.protocol==='file:')return;try{const r=await fetch(CONFIG.api+'visit.php',{method:'POST'});if(!r.ok)return;const j=await r.json();if(j&&j.total!=null){visits.v=num(j.total);document.querySelectorAll('.visitCount').forEach(b=>b.textContent=visits.v)}}catch(e){}}
 async function loadExternal(){if(location.protocol==='file:')return;
@@ -496,6 +616,7 @@ $('#methodClose').onclick=()=>$('#methodModal').classList.remove('open');
 $('#methodModal').onclick=e=>{if(e.target.id==='methodModal')e.currentTarget.classList.remove('open')};
 document.querySelectorAll('#langSeg button').forEach(b=>b.onclick=()=>{state.lang=b.dataset.lang;savePrefs();setHash();applyLang()});
 document.querySelectorAll('#viewSeg button').forEach(b=>b.onclick=()=>setView(b.dataset.view));
+$('#themeBtn').onclick=()=>{state.theme=state.theme==='light'?'dark':'light';applyTheme();savePrefs();setHash()};
 $('#search').oninput=e=>{state.query=e.target.value;render()};
 $('#sort').onchange=e=>{state.sort=e.target.value;render()};
 $('#play').onclick=togglePlay;$('#tlReset').onclick=()=>{stopPlay();state.quarter=null;state.upTo=null;render()};
@@ -517,8 +638,8 @@ document.addEventListener('keydown',e=>{
 });
 
 /* ═════════════ START ═════════════ */
-loadPrefs();setupQuarters();document.body.classList.toggle('mode-map',state.view==='map');
-initGlobe();if(state.view==='map')initFlat();applyLang();
+loadPrefs();document.documentElement.dataset.theme=state.theme;setupQuarters();document.body.classList.toggle('mode-map',state.view==='map');document.body.classList.toggle('mode-table',state.view==='table');
+initGlobe();if(state.view==='map')initFlat();if(state.view==='table')globe?.pauseAnimation?.();applyLang();applyTheme();
 fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json').then(r=>r.json()).then(w=>{countryFeatures=topojson.feature(w,w.objects.countries).features.filter(f=>f.id!=='010');updateViz()}).catch(()=>{});
 const fromHash=decodeURIComponent(location.hash.slice(1));if(cases().some(c=>c.id===fromHash))setTimeout(()=>select(fromHash,true),500);
 loadExternal();countVisit();

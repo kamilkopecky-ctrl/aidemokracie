@@ -20,6 +20,7 @@ for c in data["cases"]:
         assert c[k].get("cs") and c[k].get("en"), f"{c['id']}: {k} cs/en"
     if c["actor"] == "foreign":
         assert c.get("foreign"), f"{c['id']}: chybí foreign"
+    assert isinstance(c.get("featured", False), bool), f"{c['id']}: featured musí být true/false"
     for m in c.get("media", []):
         assert re.fullmatch(r"media/[\w.-]+", m.get("src", "")), f"{c['id']}: media.src musí být media/<soubor>"
         assert (ROOT / m["src"]).is_file(), f"{c['id']}: chybí soubor {m['src']}"
