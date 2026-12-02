@@ -2,7 +2,7 @@
 """Sestaví index.html: vloží styly, data (záloha) a textový seznam pro vyhledávače.
 Použití:  python3 scripts/build.py
 """
-import html, json
+import html, json, re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -20,6 +20,12 @@ for c in data["cases"]:
         assert c[k].get("cs") and c[k].get("en"), f"{c['id']}: {k} cs/en"
     if c["actor"] == "foreign":
         assert c.get("foreign"), f"{c['id']}: chybí foreign"
+    for m in c.get("media", []):
+        assert re.fullmatch(r"media/[\w.-]+", m.get("src", "")), f"{c['id']}: media.src musí být media/<soubor>"
+        assert (ROOT / m["src"]).is_file(), f"{c['id']}: chybí soubor {m['src']}"
+        assert m.get("credit"), f"{c['id']}: media bez zdroje (credit)"
+        if "caption" in m:
+            assert m["caption"].get("cs") and m["caption"].get("en"), f"{c['id']}: media.caption cs/en"
 
 e = html.escape
 noscript = "<h1>AI a demokracie</h1><ul>" + "".join(

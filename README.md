@@ -50,3 +50,17 @@ Pole: `type` = video | audio | voice | image | avatar | network; `purpose` = att
 
 ## Zdroje a srovnávací databáze
 GMF Spitting Images · Political Deepfakes Incidents Database (Purdue) · AI Incident Database · OECD AI Incidents Monitor · ověřovatelé faktů (Demagog.cz, EDMO a další).
+
+## Obrázky k případům
+Screenshot přidá `python3 scripts/add_media.py obrazek.png --case <id> --credit "Zdroj" --cs "Popisek" --en "Caption"`.
+Skript obrázek zmenší, odstraní metadata, převede na WebP do `media/`, vloží štítek „AI · MANIPULACE“ a doplní pole
+`media` k případu (`[{"src":"media/…webp","credit":"…","caption":{"cs":"…","en":"…"}}]`). Pak spusťte `scripts/build.py`.
+Zveřejňujeme jen označené statické snímky se zdrojem, žádná videa ani nahrávky.
+
+## Automatické nasazení (GitHub Actions)
+Workflow `.github/workflows/deploy.yml` po každé změně ve větvi `main` (a jednou denně) nahraje web přes FTP/FTPS/SFTP.
+V Settings → Secrets → Actions nastavte `FTP_HOST`, `FTP_USER`, `FTP_PASSWORD`, `FTP_DIR` (např. `/www/aidemokracie`)
+a volitelně `FTP_PROTOCOL` (`ftp` | `ftps` | `sftp`). Bez nich se nasazení přeskočí.
+Před nahráním workflow stáhne `data/cases.json` ze serveru a převezme případy schválené v administraci
+(`scripts/merge_server.py`), takže se nepřepíšou. Na server se nenahrává `api/config.php`, `cache/`, `kontrola.php`,
+`src/`, `scripts/` a nic se na serveru nemaže.

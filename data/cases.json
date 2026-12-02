@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-01",
+  "updated": "2026-12-02",
   "note": "Případy zneužití nebo využití AI ve volbách a politických kampaních. type: video | audio | voice | image | avatar | network. purpose: attack | campaign | suppression | fraud | parody. actor: party | individual | unknown | foreign. certainty: confirmed | reported. country = ISO2.",
   "cases": [
     {"id":"sk-2023-audio","date":"2023-09-28","country":"sk","lat":48.15,"lng":17.11,"type":"audio","purpose":"attack","actor":"unknown","certainty":"confirmed",
@@ -72,6 +72,16 @@
      "name":{"cs":"USA: parodie s klonovaným hlasem Kamaly Harrisové","en":"US: parody with cloned Kamala Harris voice"},
      "summary":{"cs":"Elon Musk sdílel bez označení video s AI hlasem Kamaly Harrisové, které vzniklo jako parodie. Zhlédly ho desítky milionů lidí a spustilo debatu o pravidlech pro satiru.","en":"Elon Musk shared, unlabelled, a parody video with an AI voice of Kamala Harris. Tens of millions saw it, sparking a debate about rules for satire."},
      "sources":[["GMF Spitting Images","https://www.gmfus.org/spitting-images-tracking-deepfakes-and-generative-ai-elections"]]},
+    {"id":"us-2024-trump-swift","date":"2024-08-18","country":"us","lat":40.66,"lng":-74.64,"type":"image","purpose":"campaign","actor":"party","certainty":"confirmed",
+     "election":{"cs":"Prezidentské volby v USA 2024","en":"US presidential election 2024"},
+     "name":{"cs":"USA: Trump a falešná podpora Taylor Swift","en":"US: Trump and a fake Taylor Swift endorsement"},
+     "summary":{"cs":"Kandidát Donald Trump sdílel na Truth Social AI obrázky zpěvačky Taylor Swift jako Strýčka Sama a fanynek v tričkách „Swifties for Trump“ s komentářem „I accept!“. Obrázky vytvořili jeho příznivci, část z nich původně jako satiru; Swift nikoho nepodpořila a v září se vyslovila pro Kamalu Harrisovou.","en":"Candidate Donald Trump shared AI images on Truth Social showing Taylor Swift as Uncle Sam and fans in “Swifties for Trump” shirts, captioned “I accept!”. The images were made by supporters, some originally as satire; Swift had endorsed no one and in September backed Kamala Harris."},
+     "sources":[["NPR","https://www.npr.org/2024/08/30/nx-s1-5087913/donald-trump-artificial-intelligence-memes-deepfakes-taylor-swift"],["DFRLab","https://dfrlab.org/2024/09/17/taylor-swift-ai-fake-it-off/"],["NBC News","https://www.nbcnews.com/tech/internet/trump-shares-ai-generated-images-taylor-swift-fans-supporting-rcna167126"]]},
+    {"id":"us-2024-trump-harris","date":"2024-08-18","country":"us","lat":41.88,"lng":-87.63,"type":"image","purpose":"attack","actor":"party","certainty":"confirmed",
+     "election":{"cs":"Prezidentské volby v USA 2024","en":"US presidential election 2024"},
+     "name":{"cs":"USA: AI obrázek Harrisové na „komunistickém“ sjezdu","en":"US: AI image of Harris at a “communist” convention"},
+     "summary":{"cs":"Před sjezdem demokratů v Chicagu zveřejnil Donald Trump na Truth Social a X AI obrázek ženy připomínající Kamalu Harrisovou, jak řeční k davu pod rudými prapory se srpem a kladivem. Obrázek podporoval jeho kampaňové označení soupeřky za „soudružku Kamalu“.","en":"Ahead of the Democratic convention in Chicago, Donald Trump posted on Truth Social and X an AI image of a woman resembling Kamala Harris addressing a crowd under red hammer-and-sickle banners, reinforcing his “Comrade Kamala” attack line."},
+     "sources":[["AI Incident Database #767","https://incidentdatabase.ai/cite/767/"],["AP / ABC News","https://abcnews.go.com/US/wireStory/trumps-post-fake-taylor-swift-endorsement-latest-embrace-112994014"]]},
     {"id":"us-2024-russia","date":"2024-10-01","country":"us","lat":39.0,"lng":-98.0,"type":"video","purpose":"attack","actor":"foreign","foreign":"ru","certainty":"confirmed",
      "election":{"cs":"Prezidentské volby v USA 2024","en":"US presidential election 2024"},
      "name":{"cs":"USA: ruské AI úpravy projevů a falešná videa","en":"US: Russian AI-altered speeches and fake videos"},

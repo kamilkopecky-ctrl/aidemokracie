@@ -1,0 +1,93 @@
+# Nasazení na https://www.e-bezpeci.cz/aidemokracie/ přes FTP / FTPS / SFTP.
+#
+# Potřebné údaje v repozitáři: Settings → Secrets and variables → Actions → New repository secret
+#   FTP_HOST      server, např. ftp.e-bezpeci.cz
+#   FTP_USER      uživatel
+#   FTP_PASSWORD  heslo
+#   FTP_DIR       cesta k adresáři aplikace na FTP, např. /www/aidemokracie
+#   FTP_PROTOCOL  (nepovinné) ftp | ftps | sftp – výchozí ftp (šifruje přes TLS, pokud to server umí)
+#
+# Postup: 1) stáhne data/cases.json ze serveru a převezme případy schválené v administraci,
+#         2) sestaví index.html a případné změny uloží zpět do repozitáře,
+#         3) nahraje soubory na server. Nikdy nemaže soubory na serveru a nenahrává
+#            api/config.php, cache/, zálohy dat ani kontrola.php.
+name: Nasazení na web
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: "17 4 * * *"   # denně: převezme schválené případy ze serveru do GitHubu
+
+permissions:
+  contents: write
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      FTP_HOST: ${{ secrets.FTP_HOST }}
+      FTP_USER: ${{ secrets.FTP_USER }}
+      FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+      LFTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+      FTP_DIR: ${{ secrets.FTP_DIR }}
+      FTP_PROTOCOL: ${{ secrets.FTP_PROTOCOL }}
+    steps:
+      - name: Kontrola nastavení
+        id: cfg
+        run: |
+          if [ -z "$FTP_HOST" ] || [ -z "$FTP_USER" ] || [ -z "$FTP_PASSWORD" ] || [ -z "$FTP_DIR" ]; then
+            echo "::notice::Chybí FTP údaje v Secrets (FTP_HOST, FTP_USER, FTP_PASSWORD, FTP_DIR) – nasazení přeskočeno."
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.cfg.outputs.ok == 'true'
+
+      - name: Příprava lftp
+        if: steps.cfg.outputs.ok == 'true'
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq lftp >/dev/null
+          proto="${FTP_PROTOCOL:-ftp}"
+          {
+            echo "set net:max-retries 3; set net:timeout 30"
+            echo "set ftp:ssl-allow yes"
+            [ "$proto" = "ftps" ] && echo "set ftp:ssl-force yes; set ftp:ssl-protect-data yes"
+            [ "$proto" = "sftp" ] && echo "set sftp:auto-confirm yes"
+            printf 'open --env-password -u "%s" %s://%s\n' "$FTP_USER" "$proto" "$FTP_HOST"
+          } > ~/lftp-open
+          echo "LFTP_OPEN=$HOME/lftp-open" >> "$GITHUB_ENV"
+
+      - name: Převzetí případů schválených na serveru
+        if: steps.cfg.outputs.ok == 'true'
+        run: |
+          rm -f /tmp/server-cases.json
+          lftp -c "source $LFTP_OPEN; get '$FTP_DIR/data/cases.json' -o /tmp/server-cases.json" || echo "::warning::data/cases.json ze serveru se nepodařilo stáhnout"
+          n=$(python3 scripts/merge_server.py /tmp/server-cases.json)
+          echo "Převzato ze serveru: $n"
+          python3 scripts/build.py
+          if ! git diff --quiet; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -am "Synchronizace: případy schválené v administraci ($n)"
+            git push
+          fi
+
+      - name: Nahrání na server
+        if: steps.cfg.outputs.ok == 'true'
+        run: |
+          lftp -c "source $LFTP_OPEN; mirror --reverse --verbose --no-perms --overwrite \
+            --exclude ^\.git/ --exclude ^\.github/ --exclude-glob .git* \
+            --exclude ^scripts/ --exclude ^src/ --exclude ^cache/ \
+            --exclude ^kontrola\.php$ --exclude ^README\.md$ \
+            --exclude ^api/config\.php$ --exclude ^data/backup- --exclude \.tmp$ \
+            ./ '$FTP_DIR'"
+          echo "Nasazeno: https://www.e-bezpeci.cz/aidemokracie/"
