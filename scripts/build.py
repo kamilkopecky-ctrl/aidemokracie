@@ -22,6 +22,9 @@ for c in data["cases"]:
     if c["actor"] == "foreign":
         assert c.get("foreign"), f"{c['id']}: chybí foreign"
     assert isinstance(c.get("featured", False), bool), f"{c['id']}: featured musí být true/false"
+    for cc in filter(None, (c["country"], c.get("foreign"))):
+        if not (ROOT / "flags" / f"{cc}.svg").is_file():
+            print(f"Upozornění: chybí vlajka flags/{cc}.svg (použije se záloha z flagcdn.com)")
     for tg in c.get("tags", []):
         assert tg in TACTICS, f"{c['id']}: neznámá taktika {tg} (doplňte ji do data/tactics.json)"
     for m in c.get("media", []):

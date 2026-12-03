@@ -688,7 +688,8 @@ const num=n=>Number(n).toLocaleString(locale());
 const fdate=iso=>new Date(iso+'T12:00:00').toLocaleDateString(locale(),{day:'numeric',month:'long',year:'numeric'});
 const fdateShort=iso=>new Date(iso+'T12:00:00').toLocaleDateString(locale());
 let RN;function countryName(c){try{if(!RN||RN.l!==state.lang){RN=new Intl.DisplayNames([state.lang],{type:'region'});RN.l=state.lang}return RN.of(c.toUpperCase())}catch(e){return c.toUpperCase()}}
-const flagImg=(c,w=20)=>`<img src="https://flagcdn.com/w${w}/${c}.png" srcset="https://flagcdn.com/w${w*2}/${c}.png 2x" alt="" loading="lazy" style="width:${w}px;height:${Math.round(w*.67)}px;object-fit:cover;border-radius:1px;vertical-align:-2px">`;
+// Vlajky jsou na našem serveru (flags/, flag-icons, MIT); když chybí, záloha z flagcdn.com
+const flagImg=(c,w=20)=>c?`<img class="flag" src="flags/${c}.svg" onerror="this.onerror=null;this.src='https://flagcdn.com/w40/${c}.png'" alt="" title="${safe(countryName(c))}" loading="lazy" style="width:${w}px;height:${Math.round(w*.75)}px;object-fit:cover;border-radius:2px;vertical-align:-2px;box-shadow:0 0 0 1px #0003">`:'';
 function plural(n,f){if(state.lang==='en')return `${n} ${n===1?f[3]:f[4]}`;return `${n} ${n===1?f[0]:n>=2&&n<=4?f[1]:f[2]}`}
 const W={cases:['případ','případy','případů','case','cases']};
 function toast(s){const el=$('#toast');el.textContent=s;el.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>el.classList.remove('show'),3400)}
