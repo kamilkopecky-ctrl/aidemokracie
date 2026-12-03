@@ -21,6 +21,10 @@
 #globeCanvas{z-index:0;isolation:isolate}
 .clabel{pointer-events:none;transform:translate(-50%,-50%);white-space:nowrap;font-weight:600;letter-spacing:.02em;color:#fffd;text-shadow:0 0 3px #000,0 0 6px #000a;transition:opacity .25s}
 .clabel.pol{color:#1a2433d9;text-shadow:0 0 3px #fff9;font-weight:600}
+/* ── Větší popisky případů ── */
+.tooltip{font-size:14px!important;padding:9px 13px!important;max-width:360px!important;line-height:1.35}
+.tooltip b{font-size:15.5px}
+.tooltip small{font-size:12.5px}
 /* ── Válečná vrstva ── */
 .layers{margin-top:8px;padding-top:7px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:5px}
 .layers b{font:700 9.5px var(--fd);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
@@ -605,6 +609,9 @@ function exportJson(){downloadBlob(`aidemokracie-${new Date().toISOString().slic
 
 /* ═════════════ VIZUALIZACE ═════════════ */
 const countryCounts=()=>{const m=new Map();visible().forEach(c=>{const n=ISO2NUM[c.country];if(n)m.set(n,(m.get(n)||0)+1)});return m};
+// země, kde jsou jen válečné případy (barví se červeně)
+const warOnly=()=>{const w=new Set(),e=new Set();visible().forEach(c=>{const n=ISO2NUM[c.country];if(n)(c.war?w:e).add(n)});return new Set([...w].filter(n=>!e.has(n)))};
+const choroWar=n=>{const k=Math.min(1,n/3);return d3.color(state.theme==='light'&&state.view==='map'?d3.interpolateRgb('#fde2e2','#dc2626')(k):d3.interpolateRgb('#5a1414','#ff3b3b')(k)).formatHex()};
 const choro=n=>{const k=Math.min(1,n/4);return d3.color(state.theme==='light'&&state.view==='map'?d3.interpolateRgb('#efe4ff','#7e22ce')(k):d3.interpolateRgb('#3b2266','#e879f9')(k)).formatHex()};
 function arcsFor(data){return data.filter(c=>c.foreign&&CAPITAL[c.foreign]).map(c=>{const o=CAPITAL[c.foreign],p=posOf(c);return {c,sLat:o[0],sLng:o[1],eLat:p[0],eLng:p[1]}})}
 const arcTip=c=>`<div class="tooltip"><b>${t('arcT')}: ${safe(countryName(c.foreign))} → ${safe(countryName(c.country))}</b><br><small>${safe(L(c.name))} · ${fdateShort(c.date)}</small></div>`;
@@ -659,16 +666,16 @@ function renderGstyle(){const st=gsStyle(),pop=$('#gstylePop');if(!pop)return;
   pop.querySelectorAll('[data-gs]').forEach(b=>b.onclick=e=>{e.stopPropagation();state.gs.style=b.dataset.gs;applyGlobeStyle();savePrefs();setHash()});
   pop.querySelectorAll('[data-gopt]').forEach(c=>c.onchange=()=>{state.gs[c.dataset.gopt]=c.checked;applyGlobeStyle();savePrefs()})}
 function updateGlobe(){
-  if(!globe)return;const data=visible(),sel=state.selectedId,cc=countryCounts();
+  if(!globe)return;const data=visible(),sel=state.selectedId,cc=countryCounts(),wo=warOnly();
   const recent=new Date(Date.now()-120*864e5).toISOString().slice(0,10);
   globe.pointsData(data.map(c=>{const p=posOf(c);return {...c,_lat:p[0],_lng:p[1]}}))
     .pointColor(c=>colOf(c)).pointAltitude(c=>c.id===sel?.09:c.featured?.055:.035).pointRadius(c=>c.id===sel?.6:c.featured?.5:.38);
   globe.ringsData(data.filter(c=>c.id===sel||c.featured||c.date>=recent).map(c=>{const p=posOf(c);return {...c,_lat:p[0],_lng:p[1]}}));
   globe.arcsData(arcsFor(data));
   globe.polygonsData(countryFeatures)
-    .polygonCapColor(f=>{const n=cc.get(f.id);if(gsStyle()==='political'){const pc=politicalColors();return (pc&&pc.get(f.id))||'#e8e2d0'}return n?choro(n)+'b0':'rgba(0,0,0,0)'})
+    .polygonCapColor(f=>{const n=cc.get(f.id);if(gsStyle()==='political'){const pc=politicalColors();return (pc&&pc.get(f.id))||'#e8e2d0'}return n?(wo.has(f.id)?choroWar(n):choro(n))+'b0':'rgba(0,0,0,0)'})
     .polygonSideColor(()=>gsStyle()==='political'?'rgba(60,70,90,.25)':'rgba(0,0,0,0)')
-    .polygonStrokeColor(f=>gsStyle()==='political'?(cc.get(f.id)?'#7c3aed':'rgba(40,50,70,.55)'):cc.get(f.id)?'#f0abfc':'rgba(225,238,255,.45)')
+    .polygonStrokeColor(f=>gsStyle()==='political'?(cc.get(f.id)?(wo.has(f.id)?'#dc2626':'#7c3aed'):'rgba(40,50,70,.55)'):cc.get(f.id)?(wo.has(f.id)?'#ff8a8a':'#f0abfc'):'rgba(225,238,255,.45)')
     .polygonAltitude(f=>cc.get(f.id)?.008:.004);
 }
 function focusOn(c){
@@ -713,11 +720,11 @@ function flatResize(){if(!flat)return;const el=$('#flatMap'),w=el.clientWidth,h=
   flat.zoom.translateExtent([[-w*.2,-h*.2],[w*1.2,h*1.2]]);renderFlat()}
 function scaleMarks(){if(!flat)return;const k=flat.k;
   flat.marks.selectAll('circle.mk').attr('r',d=>d.r/k);flat.marks.selectAll('.pulse').attr('r',14/k);
-  flat.labels.selectAll('text').style('font-size',(11/k)+'px').style('stroke-width',(3/k)+'px').attr('x',d=>d.x+8/k).attr('y',d=>d.y+4/k)}
+  flat.labels.selectAll('text').style('font-size',(14/k)+'px').style('stroke-width',(3/k)+'px').attr('x',d=>d.x+8/k).attr('y',d=>d.y+4/k)}
 function renderFlat(){
-  if(!flat||state.view!=='map')return;const data=visible(),sel=state.selectedId,cc=countryCounts(),P=flat.proj;
+  if(!flat||state.view!=='map')return;const data=visible(),sel=state.selectedId,cc=countryCounts(),wo=warOnly(),P=flat.proj;
   flat.land.selectAll('path').data(flatFeatures||countryFeatures,f=>f.id).join('path').attr('class',f=>'land'+(cc.get(f.id)?' hit':'')).attr('d',flat.path)
-    .style('fill',f=>{const n=cc.get(f.id);return n?choro(n):(state.theme==='light'?'#ffffff':'#16293f')}).style('stroke',f=>cc.get(f.id)?(state.theme==='light'?'#9333ea':'#f0abfc'):(state.theme==='light'?'#a9b8ca':'#5d7da3'))
+    .style('fill',f=>{const n=cc.get(f.id);return n?(wo.has(f.id)?choroWar(n):choro(n)):(state.theme==='light'?'#ffffff':'#16293f')}).style('stroke',f=>cc.get(f.id)?(wo.has(f.id)?(state.theme==='light'?'#dc2626':'#ff8a8a'):state.theme==='light'?'#9333ea':'#f0abfc'):(state.theme==='light'?'#a9b8ca':'#5d7da3'))
     .on('mousemove',(e,f)=>{const n=cc.get(f.id);if(!n)return showTip(null);tipAt(e,countryTip(f,n))}).on('mouseleave',()=>showTip(null))
     .on('click',(e,f)=>{e.stopPropagation();const list=visible().filter(c=>ISO2NUM[c.country]===f.id);if(!list.length){if(state.selectedId)select(null,false);return}if(list.length===1)select(state.selectedId===list[0].id?null:list[0].id,false);else if(list.length){state.query=countryName(list[0].country);$('#search').value=state.query;setSide(true);render()}});
   const arcs=arcsFor(data).map(a=>{const s=P([a.sLng,a.sLat]),e=P([a.eLng,a.eLat]);const mx=(s[0]+e[0])/2,my=(s[1]+e[1])/2,dx=e[0]-s[0],dy=e[1]-s[1],d=Math.hypot(dx,dy);return {...a,d:`M${s[0]},${s[1]} Q${mx+dy*.25},${my-dx*.25-d*.08} ${e[0]},${e[1]}`}});
