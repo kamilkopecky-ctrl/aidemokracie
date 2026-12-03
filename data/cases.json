@@ -26,6 +26,7 @@
      "election":{"cs":"Před volbami ve Spojeném království 2024","en":"Ahead of the UK general election 2024"},
      "name":{"cs":"Spojené království: falešná nahrávka Keira Starmera","en":"UK: fake audio of Keir Starmer"},
      "summary":{"cs":"V den zahájení konference labouristů se na síti X šířila AI nahrávka s klonovanými hlasy, na které měl Keir Starmer slovně napadat své spolupracovníky. Nahrávku zhlédly statisíce lidí.","en":"On the opening day of the Labour conference, an AI audio clip spread on X in which Keir Starmer appeared to verbally abuse his staff. It was heard hundreds of thousands of times."},
+     "media":[{"src":"media/gb-2023-starmer-1.webp","credit":"10 Downing Street, oficiální portrét (Open Government Licence v3.0)","kind":"illustration","caption":{"cs":"Keir Starmer, oficiální portrét","en":"Keir Starmer, official portrait"}}],
      "sources":[["GMF Spitting Images","https://www.gmfus.org/spitting-images-tracking-deepfakes-and-generative-ai-elections"]]},
     {"id":"ar-2023-images","date":"2023-10-22","country":"ar","lat":-34.6,"lng":-58.38,"type":"image","purpose":"campaign","actor":"party","certainty":"confirmed",
      "election":{"cs":"Prezidentské volby v Argentině 2023","en":"Argentine presidential election 2023"},
