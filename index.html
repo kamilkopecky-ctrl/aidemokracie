@@ -331,6 +331,7 @@ input[type=range]{flex:1;accent-color:var(--accent)}
 .clabel{pointer-events:none;transform:translate(-50%,-50%);white-space:nowrap;font-weight:600;letter-spacing:.02em;color:#fffd;text-shadow:0 0 3px #000,0 0 6px #000a;transition:opacity .25s}
 .clabel.pol{color:#1a2433d9;text-shadow:0 0 3px #fff9;font-weight:600}
 /* ── Větší popisky případů ── */
+#flatMap .lbl.sel{font-weight:700}
 .tooltip{font-size:14px!important;padding:9px 13px!important;max-width:360px!important;line-height:1.35}
 .tooltip b{font-size:15.5px}
 .tooltip small{font-size:12.5px}
@@ -1019,7 +1020,7 @@ function initFlat(){
   fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-50m.json').then(r=>r.json()).then(w=>{flatFeatures=topojson.feature(w,w.objects.countries).features.filter(f=>f.id!=='010');renderFlat()}).catch(()=>{});
   const svg=d3.select('#flatMap').append('svg'),g=svg.append('g');
   flat={svg,g,proj:d3.geoNaturalEarth1(),k:1};flat.path=d3.geoPath(flat.proj);
-  flat.zoom=d3.zoom().scaleExtent([1,14]).on('zoom',e=>{flat.k=e.transform.k;g.attr('transform',e.transform);scaleMarks()});
+  flat.zoom=d3.zoom().scaleExtent([1,14]).on('zoom',e=>{flat.k=e.transform.k;g.attr('transform',e.transform);scaleMarks()}).on('end',()=>renderFlatLabels());
   svg.call(flat.zoom).on('dblclick.zoom',null).on('click',e=>{if(e.defaultPrevented)return;if(state.selectedId)select(null,false)});
   g.append('path').attr('class','sphere');g.append('path').attr('class','grat');
   flat.land=g.append('g');flat.arcs=g.append('g');flat.marks=g.append('g');flat.labels=g.append('g');flatResize();
@@ -1030,6 +1031,17 @@ function flatResize(){if(!flat)return;const el=$('#flatMap'),w=el.clientWidth,h=
 function scaleMarks(){if(!flat)return;const k=flat.k;
   flat.marks.selectAll('circle.mk').attr('r',d=>d.r/k);flat.marks.selectAll('.pulse').attr('r',14/k);
   flat.labels.selectAll('text').style('font-size',(14/k)+'px').style('stroke-width',(3/k)+'px').attr('x',d=>d.x+8/k).attr('y',d=>d.y+4/k)}
+// Popisky na mapě: vybraný případ vždy; ostatní až při větším přiblížení a jen tam, kde se nepřekrývají.
+const shortName=c=>L(c.name).replace(/^[^:]{1,40}:\s*/,'');
+function renderFlatLabels(){if(!flat||!flat.marksData)return;const k=flat.k,sel=state.selectedId,marks=flat.marksData,placed=[],out=[];
+  const pri=m=>(m.c.id===sel?3:0)+(m.c.featured?1:0);
+  const cand=k>3.2?marks.slice().sort((a,b)=>pri(b)-pri(a)):marks.filter(m=>m.c.id===sel);
+  cand.forEach(m=>{const txt=m.c.id===sel?L(m.c.name):shortName(m.c),w=Math.min(txt.length,46)*7.4+6,h=18,x=m.x*k+8,y=m.y*k-h/2;
+    if(m.c.id!==sel&&placed.some(b=>x<b[0]+b[2]&&x+w>b[0]&&y<b[1]+b[3]&&y+h>b[1]))return;
+    // nepřekrývat ani ostatní značky
+    if(m.c.id!==sel&&marks.some(o=>o!==m&&Math.abs(o.x*k-(x+w/2))<w/2+4&&Math.abs(o.y*k-m.y*k)<h/2+3))return;
+    placed.push([x,y,w,h]);out.push({...m,txt:txt.length>46?txt.slice(0,45)+'…':txt})});
+  flat.labels.selectAll('text').data(out,m=>m.c.id).join('text').attr('class',m=>'lbl'+(m.c.id===sel?' sel':'')).text(m=>m.txt);scaleMarks()}
 function renderFlat(){
   if(!flat||state.view!=='map')return;const data=visible(),sel=state.selectedId,cc=countryCounts(),wo=warOnly(),P=flat.proj;
   flat.land.selectAll('path').data(flatFeatures||countryFeatures,f=>f.id).join('path').attr('class',f=>'land'+(cc.get(f.id)?' hit':'')).attr('d',flat.path)
@@ -1043,7 +1055,7 @@ function renderFlat(){
   flat.marks.selectAll('circle.pulse').data(marks.filter(m=>m.c.id===sel),m=>m.c.id).join('circle').attr('class','pulse').attr('cx',m=>m.x).attr('cy',m=>m.y).attr('stroke',m=>colOf(m.c));
   flat.marks.selectAll('circle.mk').data(marks,m=>m.c.id).join('circle').attr('class',m=>'mk'+(m.c.id===sel?' sel':'')+(m.c.featured?' feat':'')).attr('cx',m=>m.x).attr('cy',m=>m.y).attr('fill',m=>colOf(m.c))
     .on('click',(e,m)=>{e.stopPropagation();select(state.selectedId===m.c.id?null:m.c.id,false)}).on('mousemove',(e,m)=>tipAt(e,tipHtml(m.c))).on('mouseleave',()=>showTip(null));
-  flat.labels.selectAll('text').data(flat.k>2.5?marks:marks.filter(m=>m.c.id===sel),m=>m.c.id).join('text').attr('class','lbl').text(m=>L(m.c.name));
+  flat.marksData=marks;renderFlatLabels();
   scaleMarks();
 }
 function tipAt(e,html){const el=$('#ftip'),r=$('#stage').getBoundingClientRect();el.innerHTML=html;el.style.display='block';el.style.left=(e.clientX-r.left+14)+'px';el.style.top=(e.clientY-r.top+14)+'px'}
