@@ -64,6 +64,7 @@
      "election":{"cs":"Parlamentní volby v Pákistánu 2024","en":"Pakistani general election 2024"},
      "name":{"cs":"Pákistán: uvězněný Imran Khan mluví hlasem AI","en":"Pakistan: jailed Imran Khan speaks via AI voice"},
      "summary":{"cs":"Strana PTI vedla kampaň s AI hlasem uvězněného expremiéra, který „přednášel“ projevy schválené z vězení, včetně vítězné řeči po volbách. Jde o případ autorizovaného použití.","en":"The PTI party campaigned with an AI voice of the jailed ex-PM delivering speeches approved from prison, including a post-election victory speech – an authorised use."},
+     "media":[{"src":"media/pk-2024-khan-1.webp","credit":"Wikimedia Commons (snímek z videa)","kind":"illustration","caption":{"cs":"Imran Chán, skutečný záběr z videoprojevu","en":"Imran Khan, genuine still from a video address"}}],
      "sources":[["Wikipedia","https://en.wikipedia.org/wiki/2024_Pakistani_general_election"]]},
     {"id":"id-2024-suharto","date":"2024-01-06","country":"id","lat":-6.2,"lng":106.85,"type":"video","purpose":"campaign","actor":"party","certainty":"confirmed",
      "election":{"cs":"Prezidentské volby v Indonésii 2024","en":"Indonesian presidential election 2024"},
