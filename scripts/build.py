@@ -11,11 +11,13 @@ data = json.loads((ROOT / "data" / "cases.json").read_text(encoding="utf-8"))
 T = {"video", "audio", "voice", "image", "avatar", "network"}
 P = {"attack", "campaign", "suppression", "fraud", "parody"}
 A = {"party", "individual", "unknown", "foreign"}
+WAR = json.loads((ROOT / "data" / "war.json").read_text(encoding="utf-8"))
 ids = set()
-for c in data["cases"]:
+for c in data["cases"] + WAR["cases"]:
+    war = c["id"].startswith("war-")
     for k in ("id", "date", "country", "type", "purpose", "actor", "certainty", "election", "name", "summary", "sources"):
         assert k in c, f"{c.get('id')}: chybí {k}"
-    assert c["type"] in T and c["purpose"] in P and c["actor"] in A and c["certainty"] in {"confirmed", "reported"}, c["id"]
+    assert c["type"] in T and c["purpose"] in (P | {"propaganda"} if war else P) and c["actor"] in A and c["certainty"] in {"confirmed", "reported"}, c["id"]
     assert c["id"] not in ids, c["id"]; ids.add(c["id"])
     for k in ("election", "name", "summary"):
         assert c[k].get("cs") and c[k].get("en"), f"{c['id']}: {k} cs/en"
@@ -44,6 +46,7 @@ rep = {
     "/*__CSS__*/": (ROOT / "src" / "base.css").read_text(encoding="utf-8"),
     "/*__ISO__*/": (ROOT / "src" / "iso.js").read_text(encoding="utf-8"),
     "/*__CASES__*/": json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/"),
+    "/*__WAR__*/": json.dumps(WAR, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/"),
     "/*__TACTICS__*/": json.dumps(TACTICS, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/"),
     "/*__NOSCRIPT__*/": noscript,
 }
@@ -51,4 +54,4 @@ for k, v in rep.items():
     assert k in page, k
     page = page.replace(k, v)
 (ROOT / "index.html").write_text(page, encoding="utf-8")
-print(f"index.html: {len(ids)} případů, data k {data['updated']}")
+print(f"index.html: {len(data['cases'])} případů (+ {len(WAR['cases'])} ve válečné vrstvě), data k {data['updated']}")
