@@ -1,0 +1,93 @@
+{
+  "_comment": "Slovník taktik manipulace pro slovní mrak. Klíče se používají v poli tags u případů v cases.json.",
+  "tactics": {
+    "cloned_voice": {
+      "cs": "klonovaný hlas politika",
+      "en": "cloned politician's voice"
+    },
+    "fake_quotes": {
+      "cs": "vymyšlené výroky",
+      "en": "fabricated statements"
+    },
+    "fake_confession": {
+      "cs": "falešné „přiznání“",
+      "en": "fake 'confession'"
+    },
+    "compromising": {
+      "cs": "kompromitující nahrávka",
+      "en": "compromising recording"
+    },
+    "fake_withdrawal": {
+      "cs": "falešné odstoupení kandidáta",
+      "en": "fake candidate withdrawal"
+    },
+    "fake_endorsement": {
+      "cs": "smyšlená podpora",
+      "en": "fake endorsement"
+    },
+    "celebrity": {
+      "cs": "zneužití celebrit",
+      "en": "celebrity misuse"
+    },
+    "resurrected": {
+      "cs": "„vzkříšení“ zesnulí politici",
+      "en": "'resurrected' dead politicians"
+    },
+    "jailed_leader": {
+      "cs": "AI hlas vězněného lídra",
+      "en": "AI voice of a jailed leader"
+    },
+    "scam": {
+      "cs": "podvodné investice",
+      "en": "investment scams"
+    },
+    "fake_news": {
+      "cs": "falešné zpravodajství a moderátoři",
+      "en": "fake newscasts and anchors"
+    },
+    "vote_fraud": {
+      "cs": "smyšlený volební podvod",
+      "en": "invented election fraud"
+    },
+    "suppression": {
+      "cs": "odrazování od účasti",
+      "en": "discouraging turnout"
+    },
+    "foreign_network": {
+      "cs": "zahraniční sítě účtů",
+      "en": "foreign account networks"
+    },
+    "fake_persona": {
+      "cs": "falešné AI postavy",
+      "en": "fake AI personas"
+    },
+    "mockery": {
+      "cs": "zesměšnění soupeře",
+      "en": "mocking opponents"
+    },
+    "fear": {
+      "cs": "strašení a nepřátelské obrazy",
+      "en": "fear-mongering imagery"
+    },
+    "false_alliance": {
+      "cs": "smyšlená spojenectví",
+      "en": "invented alliances"
+    },
+    "health_smear": {
+      "cs": "zpochybnění zdraví",
+      "en": "health smear"
+    },
+    "last_minute": {
+      "cs": "těsně před volbami",
+      "en": "last-minute timing"
+    },
+    "unlabelled": {
+      "cs": "bez označení AI",
+      "en": "no AI label"
+    },
+    "translation": {
+      "cs": "překlad do jazyků voličů",
+      "en": "translation into voters' languages"
+    }
+  }
+}

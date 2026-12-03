@@ -18,6 +18,15 @@
 <style>
 /*__CSS__*/
 /* ── AI a demokracie – doplňky ── */
+/* ── Slovní mrak taktik ── */
+.cloud{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 16px;padding:22px 6px 10px;line-height:1.15}
+.cloud button{border:0;background:none;cursor:pointer;padding:2px 4px;font-family:var(--fd);font-weight:600;color:color-mix(in srgb,var(--accent) var(--k),var(--soft));transition:transform .15s,color .15s}
+.cloud button:hover{color:var(--text);transform:scale(1.06)}
+.cloud button sup{font-size:10px;color:var(--muted);margin-left:2px;font-weight:500}
+.cloud-note{font-size:12px;color:var(--muted);text-align:center;margin:4px 0 0}
+.tags{display:flex;flex-wrap:wrap;gap:5px;margin:10px 0 2px}
+.tags button{border:1px solid var(--line2);background:none;color:var(--soft);border-radius:999px;padding:3px 9px;font-size:11px;cursor:pointer}
+.tags button:hover,.tags button.on{border-color:var(--accent);color:var(--text)}
 /* ── Lišta aktivního výběru ── */
 .selbar{position:absolute;top:58px;left:50%;transform:translateX(-50%);z-index:6;display:flex;gap:6px;flex-wrap:wrap;justify-content:center;max-width:min(760px,calc(100% - 48px));pointer-events:none}
 .selbar:empty{display:none}
@@ -27,7 +36,7 @@
 .selbar button i{font-style:normal;display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:color-mix(in srgb,var(--accent) 25%,transparent);color:var(--text);font-size:13px;line-height:1}
 .selbar button:hover i{background:var(--accent);color:#fff}
 .selbar button.all{background:var(--accent);border-color:var(--accent);color:#fff;padding-right:12px}
-.mode-table .selbar{display:none}
+.mode-table .selbar{top:18px;left:auto;right:180px;transform:none;justify-content:flex-end;max-width:calc(100% - 640px)}
 @media(max-width:800px){.selbar{top:52px;max-width:calc(100% - 24px)}}
 /* ── Verze ── */
 .bar .ver{font-size:11px;color:var(--muted);white-space:nowrap;margin-left:14px}
@@ -226,6 +235,8 @@ html[data-theme=light] .sister{color:#c2253a!important}
 <div class="modal" id="methodModal" role="dialog" aria-modal="true"><div class="modal-box cut"><button class="x" id="methodClose">×</button><div id="methodBody"></div></div></div>
 
 <script type="application/json" id="embedded-cases">/*__CASES__*/</script>
+<script type="application/json" id="embedded-tactics">/*__TACTICS__*/</script>
+<div class="modal" id="cloudModal" role="dialog" aria-modal="true"><div class="modal-box cut"><button class="x" id="cloudClose">×</button><div id="cloudBody"></div></div></div>
 <script src="https://unpkg.com/globe.gl@2.45.0/dist/globe.gl.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
@@ -256,7 +267,7 @@ cs:{
   stamp:'Data k {d} · databáze se průběžně doplňuje',
   footData:'Zdroje: ověřovatelé faktů a média uvedená u případů; inspirace a srovnání: GMF Spitting Images, Political Deepfakes Incidents Database (Purdue), AI Incident Database, OECD AI Incidents Monitor.',
   instName:'Institut výzkumu a vzdělávání v oblasti digitálních technologií a kyberbezpečnosti',instFaculty:'Pedagogická fakulta Univerzity Palackého v Olomouci',
-  sister:'Atlas konfliktů ↗',visits:'Návštěvy',close:'Zavřít',selCase:'Vybráno',selQuery:'Hledání',selPeriod:'Období',selClearAll:'Zrušit vše',selHint:'Zrušit (Esc)',illT:'Ilustrační foto',illHint:'Skutečná ilustrační fotografie – nejde o zmanipulovaný obsah.',updatedAt:'Web aktualizován',arcT:'Zahraniční vměšování',viewTable:'Tabulka',tblTitle:'Tabulka incidentů',tblHint:'řadíte kliknutím na záhlaví, detail otevřete kliknutím na řádek',theme:'Světlý / tmavý režim',featured:'Klíčové případy',featuredT:'Klíčový případ',tbl:{date:'Datum',country:'Země',name:'Případ',type:'Technika',purpose:'Účel',actor:'Aktér',cert:'Ověření',media:'Obr.'},mediaSrc:'Zdroj',mediaHint:'Ukázka manipulovaného obsahu – nejde o skutečný záznam.',
+  sister:'Atlas konfliktů ↗',visits:'Návštěvy',close:'Zavřít',cloudBtn:'Jak AI manipuluje',cloudTitle:'Jak AI manipuluje volby',cloudNote:'Taktiky z jednotlivých případů v databázi. Velikost = počet případů, kliknutím je vyfiltrujete.',selTag:'Taktika',tagsL:'Taktiky',selCase:'Vybráno',selQuery:'Hledání',selPeriod:'Období',selClearAll:'Zrušit vše',selHint:'Zrušit (Esc)',illT:'Ilustrační foto',illHint:'Skutečná ilustrační fotografie – nejde o zmanipulovaný obsah.',updatedAt:'Web aktualizován',arcT:'Zahraniční vměšování',viewTable:'Tabulka',tblTitle:'Tabulka incidentů',tblHint:'řadíte kliknutím na záhlaví, detail otevřete kliknutím na řádek',theme:'Světlý / tmavý režim',featured:'Klíčové případy',featuredT:'Klíčový případ',tbl:{date:'Datum',country:'Země',name:'Případ',type:'Technika',purpose:'Účel',actor:'Aktér',cert:'Ověření',media:'Obr.'},mediaSrc:'Zdroj',mediaHint:'Ukázka manipulovaného obsahu – nejde o skutečný záznam.',
   dlErr:'Stažení se nepodařilo – v náhledu ho prohlížeč blokuje, na webu funguje.',globeErr:'Globus se nenačetl, zkontrolujte připojení k internetu.',
   csv:['id','datum','zeme','volby','nazev','technika','ucel','akter','prisouzeny_puvod','overeni','shrnuti','zdroje'],
 },
@@ -280,7 +291,7 @@ en:{
   stamp:'Data as of {d} · the database is continuously updated',
   footData:'Sources: fact-checkers and media listed with each case; inspiration and comparison: GMF Spitting Images, Political Deepfakes Incidents Database (Purdue), AI Incident Database, OECD AI Incidents Monitor.',
   instName:'Institute for Research and Education in Digital Technologies and Cybersecurity',instFaculty:'Faculty of Education, Palacký University Olomouc',
-  sister:'Conflict Atlas ↗',visits:'Visits',close:'Close',selCase:'Selected',selQuery:'Search',selPeriod:'Period',selClearAll:'Clear all',selHint:'Clear (Esc)',illT:'Illustrative photo',illHint:'Genuine illustrative photo – not manipulated content.',updatedAt:'Site updated',arcT:'Foreign interference',viewTable:'Table',tblTitle:'Incident table',tblHint:'click a header to sort, a row to open the detail',theme:'Light / dark mode',featured:'Key cases',featuredT:'Key case',tbl:{date:'Date',country:'Country',name:'Case',type:'Technique',purpose:'Purpose',actor:'Actor',cert:'Verification',media:'Img'},mediaSrc:'Source',mediaHint:'Example of manipulated content – not a genuine record.',
+  sister:'Conflict Atlas ↗',visits:'Visits',close:'Close',cloudBtn:'How AI manipulates',cloudTitle:'How AI manipulates elections',cloudNote:'Tactics found in the cases in the database. Size = number of cases; click to filter.',selTag:'Tactic',tagsL:'Tactics',selCase:'Selected',selQuery:'Search',selPeriod:'Period',selClearAll:'Clear all',selHint:'Clear (Esc)',illT:'Illustrative photo',illHint:'Genuine illustrative photo – not manipulated content.',updatedAt:'Site updated',arcT:'Foreign interference',viewTable:'Table',tblTitle:'Incident table',tblHint:'click a header to sort, a row to open the detail',theme:'Light / dark mode',featured:'Key cases',featuredT:'Key case',tbl:{date:'Date',country:'Country',name:'Case',type:'Technique',purpose:'Purpose',actor:'Actor',cert:'Verification',media:'Img'},mediaSrc:'Source',mediaHint:'Example of manipulated content – not a genuine record.',
   dlErr:'Download failed – the preview blocks it; it works on the website.',globeErr:'The globe failed to load – check your internet connection.',
   csv:['id','date','country','election','name','technique','purpose','actor','attributed_origin','verification','summary','sources'],
 }};
@@ -352,7 +363,9 @@ const IMG='https://unpkg.com/three-globe@2.45.7/example/img/';
 
 /* ═════════════ STAV ═════════════ */
 let DATA=JSON.parse(document.getElementById('embedded-cases').textContent);
-const state={theme:'dark',tsort:{k:'date',dir:-1},lang:'cs',view:'globe',type:'all',purpose:'all',actor:'all',query:'',sort:'newest',selectedId:null,upTo:null,quarter:null,autoRotate:true,touring:false};
+const TACTICS=(()=>{try{return JSON.parse(document.getElementById('embedded-tactics').textContent)}catch(e){return {}}})();
+const tagL=k=>TACTICS[k]?.[state.lang]||TACTICS[k]?.cs||k;
+const state={tag:null,theme:'dark',tsort:{k:'date',dir:-1},lang:'cs',view:'globe',type:'all',purpose:'all',actor:'all',query:'',sort:'newest',selectedId:null,upTo:null,quarter:null,autoRotate:true,touring:false};
 let globe=null,countryFeatures=[],flat=null,flatFeatures=null,tourTimer=null,playTimer=null,QUARTERS=[];
 
 /* ═════════════ POMOCNÉ ═════════════ */
@@ -382,7 +395,7 @@ function inTime(){return cases().filter(c=>{if(state.quarter)return qOf(c.date)=
 function visible(){
   const q=state.query.trim().toLocaleLowerCase(locale());
   const hay=c=>[L(c.name),L(c.election),L(c.summary),countryName(c.country),c.name.cs,c.name.en].join(' ').toLocaleLowerCase(locale());
-  const out=inTime().filter(c=>(state.type==='all'||c.type===state.type)&&(state.purpose==='all'||c.purpose===state.purpose)&&(state.actor==='all'||c.actor===state.actor)&&(!q||hay(c).includes(q)));
+  const out=inTime().filter(c=>(state.type==='all'||c.type===state.type)&&(state.purpose==='all'||c.purpose===state.purpose)&&(state.actor==='all'||c.actor===state.actor)&&(!q||hay(c).includes(q))&&(!state.tag||(c.tags||[]).includes(state.tag)));
   const cmp={newest:(a,b)=>b.date.localeCompare(a.date),oldest:(a,b)=>a.date.localeCompare(b.date),country:(a,b)=>countryName(a.country).localeCompare(countryName(b.country),locale())||b.date.localeCompare(a.date)}[state.sort];
   return out.sort(cmp);
 }
@@ -393,7 +406,7 @@ function setupQuarters(){
 
 /* ═════════════ TEXTY ═════════════ */
 function barHtml(){return `<div class="inst"><div class="inst-mark">UP</div><div><b>${t('instName')}</b> <span class="hide-m">· ${t('instFaculty')}</span></div></div>
-  <a href="https://www.e-bezpeci.cz/" target="_blank" rel="noopener">E-Bezpečí ↗</a><a class="sister" href="${CONFIG.sisterUrl}" target="_blank" rel="noopener">${t('sister')}</a><button class="linkbtn" data-method>${t('methodBtn')}</button>
+  <a href="https://www.e-bezpeci.cz/" target="_blank" rel="noopener">E-Bezpečí ↗</a><a class="sister" href="${CONFIG.sisterUrl}" target="_blank" rel="noopener">${t('sister')}</a><button class="linkbtn" data-method>${t('methodBtn')}</button><button class="linkbtn" data-cloud>${t('cloudBtn')}</button>
   <span class="sp"></span><span class="live hide-m"><i></i><span class="asof">${fmt(t('stamp'),{d:fdate(DATA.updated)}).split('·')[0]}</span></span>
   <span class="visits">${t('visits')}: <b class="visitCount">${visits.v??'—'}</b></span><span class="ver">${verHtml()}</span>`}
 const ver={v:null};
@@ -423,6 +436,7 @@ function applyLang(){
   $('#bar').innerHTML=barHtml();
   $('#methodBody').innerHTML=fmt(METHOD[state.lang],{d:fdate(DATA.updated)});
   document.querySelectorAll('[data-method]').forEach(b=>b.onclick=()=>$('#methodModal').classList.add('open'));
+  document.querySelectorAll('[data-cloud]').forEach(b=>b.onclick=openCloud);
   render();if(state.selectedId)select(state.selectedId,false);
 }
 
@@ -447,12 +461,23 @@ function renderHist(){
   $('#tlReset').hidden=!(state.quarter||state.upTo);
 }
 const tbadge=c=>`<span class="tbadge" style="--c:${TCOL[c.type]}"><i></i>${t('type')[c.type]}</span>`;
+function setTag(k){stopTour();state.tag=state.tag===k?null:k;$('#cloudModal').classList.remove('open');setSide(true);render()}
+function openCloud(){
+  const n={};cases().forEach(c=>(c.tags||[]).forEach(k=>n[k]=(n[k]||0)+1));
+  const keys=Object.keys(n).sort((a,b)=>tagL(a).localeCompare(tagL(b),locale())),max=Math.max(1,...Object.values(n));
+  // rozházené pořadí, ale stále stejné: největší doprostřed
+  const byN=keys.slice().sort((a,b)=>n[b]-n[a]),ord=[];byN.forEach((k,i)=>i%2?ord.push(k):ord.unshift(k));
+  $('#cloudBody').innerHTML=`<h2>${t('cloudTitle')}</h2><div class="cloud">${ord.map(k=>{const r=(n[k]-1)/Math.max(1,max-1);
+    return `<button data-tag="${k}" style="font-size:${(14+r*30).toFixed(1)}px;--k:${Math.round(35+r*65)}%" title="${plural(n[k],W.cases)}">${safe(tagL(k))}<sup>${n[k]}</sup></button>`}).join('')}</div><p class="cloud-note">${t('cloudNote')}</p>`;
+  $('#cloudBody').querySelectorAll('[data-tag]').forEach(b=>b.onclick=()=>setTag(b.dataset.tag));
+  $('#cloudModal').classList.add('open')}
 function clearFilters(){state.type=state.purpose=state.actor='all';chipRow('#fType',t('fType'),TYPES,t('type'),'type');chipRow('#fPurpose',t('fPurpose'),PURPOSES,t('purpose'),'purpose');chipRow('#fActor',t('fActor'),ACTORS,t('actor'),'actor')}
-function clearAll(){stopTour();stopPlay();state.query='';$('#search').value='';state.quarter=null;state.upTo=null;clearFilters();if(state.selectedId)select(null,false);else render()}
+function clearAll(){stopTour();stopPlay();state.tag=null;state.query='';$('#search').value='';state.quarter=null;state.upTo=null;clearFilters();if(state.selectedId)select(null,false);else render()}
 function renderSelBar(){
   const items=[],c=state.selectedId&&cases().find(x=>x.id===state.selectedId);
   if(c)items.push(['case',t('selCase'),L(c.name)]);
   if(state.query.trim())items.push(['query',t('selQuery'),state.query.trim()]);
+  if(state.tag)items.push(['tag',t('selTag'),tagL(state.tag)]);
   if(state.quarter||state.upTo)items.push(['period',t('selPeriod'),$('#tlOut').textContent]);
   [['type','fType','type'],['purpose','fPurpose','purpose'],['actor','fActor','actor']].forEach(([k,lab,dict])=>{if(state[k]!=='all')items.push([k,t(lab),t(dict)[state[k]]])});
   const el=$('#selBar');
@@ -461,6 +486,7 @@ function renderSelBar(){
     if(k==='all')return clearAll();
     if(k==='case')return select(null,false);
     if(k==='query'){state.query='';$('#search').value=''}
+    else if(k==='tag'){state.tag=null}
     else if(k==='period'){stopPlay();state.quarter=null;state.upTo=null}
     else{state[k]='all';const r={type:['#fType','fType',TYPES,'type'],purpose:['#fPurpose','fPurpose',PURPOSES,'purpose'],actor:['#fActor','fActor',ACTORS,'actor']}[k];chipRow(r[0],t(r[1]),r[2],t(r[3]),k)}
     render()});
@@ -497,9 +523,10 @@ function select(id,fly){
     <div class="stat"><label>${t('actorL')}</label><b>${t('actor')[c.actor]}</b></div>
     <div class="stat"><label>${t('certainty')}</label><b><span class="badge ${c.certainty==='confirmed'?'official':'suspected'}">${t('cert')[c.certainty]}</span></b></div>
     ${c.foreign?`<div class="stat wide"><label>${t('foreignBy')}</label><b>${flagImg(c.foreign,18)} ${safe(countryName(c.foreign))}</b></div>`:''}
-  </div>${mediaHtml(c)}<p>${safe(L(c.summary))}</p>
+  </div>${mediaHtml(c)}<p>${safe(L(c.summary))}</p>${(c.tags||[]).length?`<div class="tags" aria-label="${t('tagsL')}">${c.tags.map(k=>`<button data-tag="${k}" class="${state.tag===k?'on':''}">${safe(tagL(k))}</button>`).join('')}</div>`:''}
   <div class="sources">${c.sources.map(s=>`<a href="${safe(s[1])}" target="_blank" rel="noopener noreferrer">${safe(s[0])} ↗</a>`).join('')}</div>
   ${list.length>1&&i>-1?`<div class="detail-nav"><button data-step="-1">← ${safe(L(list[(i-1+list.length)%list.length].name))}</button><button data-step="1">${safe(L(list[(i+1)%list.length].name))} →</button></div>`:''}`;
+  d.querySelectorAll('[data-tag]').forEach(b=>b.onclick=()=>setTag(b.dataset.tag));
   d.querySelectorAll('[data-media]').forEach(b=>b.onclick=()=>openMedia(c.media[+b.dataset.media]));
   d.classList.add('open');d.querySelector('.close').onclick=()=>select(null,false);
   d.querySelectorAll('[data-step]').forEach(b=>b.onclick=()=>{stopTour();step(+b.dataset.step)});
@@ -653,6 +680,7 @@ async function loadExternal(){if(location.protocol==='file:')return;
   for(const u of [CONFIG.api+'data.php',CONFIG.casesUrl]){try{const r=await fetch(u,{cache:'no-cache'});if(r.ok&&(r.headers.get('content-type')||'').includes('json')){const j=await r.json();const d=j.cases?.cases?j.cases:j;if(d.cases?.length){DATA=d;setupQuarters();applyLang();return}}}catch(e){}}}
 
 $('#lightbox').onclick=()=>$('#lightbox').classList.remove('open');
+$('#cloudClose').onclick=()=>$('#cloudModal').classList.remove('open');$('#cloudModal').onclick=e=>{if(e.target.id==='cloudModal')$('#cloudModal').classList.remove('open')};
 $('#methodClose').onclick=()=>$('#methodModal').classList.remove('open');
 $('#methodModal').onclick=e=>{if(e.target.id==='methodModal')e.currentTarget.classList.remove('open')};
 document.querySelectorAll('#langSeg button').forEach(b=>b.onclick=()=>{state.lang=b.dataset.lang;savePrefs();setHash();applyLang()});
@@ -672,6 +700,7 @@ $('#fullscreen').onclick=()=>{const m=$('#stage');if(document.fullscreenElement)
 document.addEventListener('fullscreenchange',()=>setTimeout(sizeViz,100));
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&$('#lightbox').classList.contains('open')){$('#lightbox').classList.remove('open');return}
+  if(e.key==='Escape'&&$('#cloudModal').classList.contains('open')){$('#cloudModal').classList.remove('open');return}
   if(e.key==='Escape'&&$('#methodModal').classList.contains('open')){$('#methodModal').classList.remove('open');return}
   if(e.target.matches('input,select,textarea'))return;
   if(e.key==='ArrowRight'){stopTour();step(1)}else if(e.key==='ArrowLeft'){stopTour();step(-1)}
