@@ -55,3 +55,48 @@ function app_salt(): string {
     if (!is_file($f)) @file_put_contents($f, bin2hex(random_bytes(24)));
     return (string)@file_get_contents($f) ?: 'fallback-salt';
 }
+
+// ── Stav cronu (zapisují cron/collect.php a cron/classify.php, čte admin a cron/web.php?job=status) ──
+function cron_mark(string $job, array $info): void {
+    $dir = ROOT . '/cache';
+    if (!is_dir($dir)) @mkdir($dir, 0775, true);
+    $f = "$dir/cron-status.json";
+    $all = is_file($f) ? (json_decode((string)file_get_contents($f), true) ?: []) : [];
+    $all[$job] = ['at' => date('c'), 'via' => PHP_SAPI === 'cli' ? 'cli' : 'web'] + $info;
+    @file_put_contents($f, json_encode($all, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT), LOCK_EX);
+}
+function app_version(): array {
+    $v = read_json('version.json') ?? [];
+    if (empty($v['version']) && is_file(ROOT . '/VERSION')) $v['version'] = trim((string)file_get_contents(ROOT . '/VERSION'));
+    return $v;
+}
+function cron_status(): array {
+    $runs = read_json('cache/cron-status.json') ?? [];
+    $cfg = config();
+    $out = ['now' => date('c'), 'version' => app_version(), 'runs' => $runs,
+            'config' => ['cron_key' => strlen((string)($cfg['cron_key'] ?? '')) >= 32,
+                         'ai_provider' => $cfg['ai_provider'] ?? 'openai',
+                         'ai_key' => (($cfg['ai_provider'] ?? 'openai') === 'anthropic' ? !empty($cfg['anthropic_key']) : !empty($cfg['openai_key'])),
+                         'ai_model' => ($cfg['ai_provider'] ?? 'openai') === 'anthropic' ? ($cfg['anthropic_model'] ?? '') : ($cfg['openai_model'] ?? '')]];
+    $pdo = db();
+    $out['db'] = (bool)$pdo;
+    if ($pdo) {
+        $out['candidates'] = $pdo->query('SELECT status, COUNT(*) n FROM candidates GROUP BY status')->fetchAll(PDO::FETCH_KEY_PAIR);
+        $out['last_fetched'] = $pdo->query('SELECT MAX(fetched_at) FROM candidates')->fetchColumn() ?: null;
+        $out['new_waiting_2h'] = (int)$pdo->query("SELECT COUNT(*) FROM candidates WHERE status='new' AND fetched_at < NOW() - INTERVAL 2 HOUR")->fetchColumn();
+    }
+    // Varování: sběr má běžet každé 3 h, třídění každou hodinu
+    $warn = [];
+    $age = fn($job) => isset($runs[$job]['at']) ? (time() - strtotime($runs[$job]['at'])) / 3600 : null;
+    if ($age('collect') === null) $warn[] = 'Sběr (collect) ještě nikdy neproběhl.';
+    elseif ($age('collect') > 4) $warn[] = sprintf('Sběr neproběhl %.0f h (má každé 3 h).', $age('collect'));
+    if ($age('classify') === null) $warn[] = 'Třídění (classify) ještě nikdy neproběhlo.';
+    elseif ($age('classify') > 2) $warn[] = sprintf('Třídění neproběhlo %.0f h (má každou hodinu).', $age('classify'));
+    if (!empty($runs['classify']['errors'])) $warn[] = 'Poslední třídění mělo chyby AI: ' . (int)$runs['classify']['errors'] . ' (zkontrolujte klíč a model).';
+    if (!$out['config']['ai_key']) $warn[] = 'Chybí klíč k AI v api/config.php.';
+    if (!$out['db']) $warn[] = 'Nepodařilo se připojit k databázi.';
+    $out['ok'] = !$warn;
+    $out['warnings'] = $warn;
+    return $out;
+}
+

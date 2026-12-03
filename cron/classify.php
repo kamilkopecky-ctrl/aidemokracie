@@ -47,6 +47,7 @@ TXT;
 
 $rows = $pdo->query("SELECT * FROM candidates WHERE status='new' ORDER BY fetched_at DESC LIMIT 40")->fetchAll();
 $upd = $pdo->prepare('UPDATE candidates SET status=?, ai_json=? WHERE id=?');
+$stat = ['processed' => 0, 'candidates' => 0, 'rejected' => 0, 'errors' => 0];
 foreach ($rows as $r) {
     $page = http_request($r['url'], [], null, 15) ?? '';
     $desc = '';
@@ -54,8 +55,11 @@ foreach ($rows as $r) {
     $user = "Existing cases (id | date | name):\n" . implode("\n", $existing) .
             "\n\nArticle:\nTitle: {$r['title']}\nSource: {$r['source']}\nPublished: {$r['published']}\nURL: {$r['url']}\nDescription: $desc";
     $text = ask_ai($system, $user);
-    if (!preg_match('/\{.*\}/s', $text, $m) || !($j = json_decode($m[0], true))) { echo "? {$r['id']}\n"; continue; }
+    if (!preg_match('/\{.*\}/s', $text, $m) || !($j = json_decode($m[0], true))) { echo "? {$r['id']}\n"; $stat['errors']++; continue; }
     $status = (!empty($j['is_case']) && empty($j['duplicate_of'])) ? 'candidate' : 'rejected_ai';
     $upd->execute([$status, json_encode($j, JSON_UNESCAPED_UNICODE), $r['id']]);
     echo "{$r['id']}: $status – {$r['title']}\n";
+    $stat['processed']++; $stat[$status === 'candidate' ? 'candidates' : 'rejected']++;
 }
+cron_mark('classify', $stat + ['model' => ($cfg['ai_provider'] ?? 'openai') === 'anthropic' ? ($cfg['anthropic_model'] ?? '') : ($cfg['openai_model'] ?? '')]);
+echo "Zpracováno: {$stat['processed']}, návrhů: {$stat['candidates']}, chyb AI: {$stat['errors']}\n";

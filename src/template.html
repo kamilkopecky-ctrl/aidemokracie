@@ -18,6 +18,9 @@
 <style>
 /*__CSS__*/
 /* ── AI a demokracie – doplňky ── */
+/* ── Verze ── */
+.bar .ver{font-size:11px;color:var(--muted);white-space:nowrap;margin-left:14px}
+.bar .ver:empty{display:none}
 /* ── Klíčové případy ── */
 #flatMap .mk.feat{stroke:var(--gold);stroke-width:2}
 .featured{border:1px solid color-mix(in srgb,var(--gold) 45%,var(--line2));background:color-mix(in srgb,var(--gold) 7%,var(--panel));border-radius:var(--r);padding:9px 10px 6px}
@@ -241,7 +244,7 @@ cs:{
   stamp:'Data k {d} · databáze se průběžně doplňuje',
   footData:'Zdroje: ověřovatelé faktů a média uvedená u případů; inspirace a srovnání: GMF Spitting Images, Political Deepfakes Incidents Database (Purdue), AI Incident Database, OECD AI Incidents Monitor.',
   instName:'Institut výzkumu a vzdělávání v oblasti digitálních technologií a kyberbezpečnosti',instFaculty:'Pedagogická fakulta Univerzity Palackého v Olomouci',
-  sister:'Atlas konfliktů ↗',visits:'Návštěvy',close:'Zavřít',arcT:'Zahraniční vměšování',viewTable:'Tabulka',tblTitle:'Tabulka incidentů',tblHint:'řadíte kliknutím na záhlaví, detail otevřete kliknutím na řádek',theme:'Světlý / tmavý režim',featured:'Klíčové případy',featuredT:'Klíčový případ',tbl:{date:'Datum',country:'Země',name:'Případ',type:'Technika',purpose:'Účel',actor:'Aktér',cert:'Ověření',media:'Obr.'},mediaSrc:'Zdroj',mediaHint:'Ukázka manipulovaného obsahu – nejde o skutečný záznam.',
+  sister:'Atlas konfliktů ↗',visits:'Návštěvy',close:'Zavřít',updatedAt:'Web aktualizován',arcT:'Zahraniční vměšování',viewTable:'Tabulka',tblTitle:'Tabulka incidentů',tblHint:'řadíte kliknutím na záhlaví, detail otevřete kliknutím na řádek',theme:'Světlý / tmavý režim',featured:'Klíčové případy',featuredT:'Klíčový případ',tbl:{date:'Datum',country:'Země',name:'Případ',type:'Technika',purpose:'Účel',actor:'Aktér',cert:'Ověření',media:'Obr.'},mediaSrc:'Zdroj',mediaHint:'Ukázka manipulovaného obsahu – nejde o skutečný záznam.',
   dlErr:'Stažení se nepodařilo – v náhledu ho prohlížeč blokuje, na webu funguje.',globeErr:'Globus se nenačetl, zkontrolujte připojení k internetu.',
   csv:['id','datum','zeme','volby','nazev','technika','ucel','akter','prisouzeny_puvod','overeni','shrnuti','zdroje'],
 },
@@ -265,7 +268,7 @@ en:{
   stamp:'Data as of {d} · the database is continuously updated',
   footData:'Sources: fact-checkers and media listed with each case; inspiration and comparison: GMF Spitting Images, Political Deepfakes Incidents Database (Purdue), AI Incident Database, OECD AI Incidents Monitor.',
   instName:'Institute for Research and Education in Digital Technologies and Cybersecurity',instFaculty:'Faculty of Education, Palacký University Olomouc',
-  sister:'Conflict Atlas ↗',visits:'Visits',close:'Close',arcT:'Foreign interference',viewTable:'Table',tblTitle:'Incident table',tblHint:'click a header to sort, a row to open the detail',theme:'Light / dark mode',featured:'Key cases',featuredT:'Key case',tbl:{date:'Date',country:'Country',name:'Case',type:'Technique',purpose:'Purpose',actor:'Actor',cert:'Verification',media:'Img'},mediaSrc:'Source',mediaHint:'Example of manipulated content – not a genuine record.',
+  sister:'Conflict Atlas ↗',visits:'Visits',close:'Close',updatedAt:'Site updated',arcT:'Foreign interference',viewTable:'Table',tblTitle:'Incident table',tblHint:'click a header to sort, a row to open the detail',theme:'Light / dark mode',featured:'Key cases',featuredT:'Key case',tbl:{date:'Date',country:'Country',name:'Case',type:'Technique',purpose:'Purpose',actor:'Actor',cert:'Verification',media:'Img'},mediaSrc:'Source',mediaHint:'Example of manipulated content – not a genuine record.',
   dlErr:'Download failed – the preview blocks it; it works on the website.',globeErr:'The globe failed to load – check your internet connection.',
   csv:['id','date','country','election','name','technique','purpose','actor','attributed_origin','verification','summary','sources'],
 }};
@@ -380,7 +383,12 @@ function setupQuarters(){
 function barHtml(){return `<div class="inst"><div class="inst-mark">UP</div><div><b>${t('instName')}</b> <span class="hide-m">· ${t('instFaculty')}</span></div></div>
   <a href="https://www.e-bezpeci.cz/" target="_blank" rel="noopener">E-Bezpečí ↗</a><a class="sister" href="${CONFIG.sisterUrl}" target="_blank" rel="noopener">${t('sister')}</a><button class="linkbtn" data-method>${t('methodBtn')}</button>
   <span class="sp"></span><span class="live hide-m"><i></i><span class="asof">${fmt(t('stamp'),{d:fdate(DATA.updated)}).split('·')[0]}</span></span>
-  <span class="visits">${t('visits')}: <b class="visitCount">${visits.v??'—'}</b></span>`}
+  <span class="visits">${t('visits')}: <b class="visitCount">${visits.v??'—'}</b></span><span class="ver">${verHtml()}</span>`}
+const ver={v:null};
+function verHtml(){const v=ver.v;if(!v||!v.version)return '';const d=v.deployed?new Date(v.deployed):null;
+  const ds=d&&!isNaN(d)?d.toLocaleString(locale(),{day:'numeric',month:'numeric',year:'numeric',hour:'2-digit',minute:'2-digit'}):'';
+  return `${ds?t('updatedAt')+' '+ds+' · ':''}v${safe(v.version)}${v.commit?` <span class="hide-m">(${safe(v.commit)})</span>`:''}`}
+async function loadVersion(){if(location.protocol==='file:')return;try{const r=await fetch('version.json',{cache:'no-store'});if(!r.ok)return;ver.v=await r.json();document.querySelectorAll('.ver').forEach(e=>e.innerHTML=verHtml())}catch(e){}}
 function chipRow(id,label,keys,dict,key){
   $(id).innerHTML=`<span class="lab">${label}</span>`+['all',...keys].map(k=>`<button class="filter ${state[key]===k?'active':''}" data-k="${k}" style="--c:${key==='type'&&k!=='all'?TCOL[k]:'var(--accent)'}">${k==='all'?t('all'):dict[k]}</button>`).join('');
   $(id).querySelectorAll('button').forEach(b=>b.onclick=()=>{state[key]=b.dataset.k;chipRow(id,label,keys,dict,key);render()});
@@ -644,7 +652,7 @@ loadPrefs();document.documentElement.dataset.theme=state.theme;setupQuarters();d
 initGlobe();if(state.view==='map')initFlat();if(state.view==='table')globe?.pauseAnimation?.();applyLang();applyTheme();
 fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json').then(r=>r.json()).then(w=>{countryFeatures=topojson.feature(w,w.objects.countries).features.filter(f=>f.id!=='010');updateViz()}).catch(()=>{});
 const fromHash=decodeURIComponent(location.hash.slice(1));if(cases().some(c=>c.id===fromHash))setTimeout(()=>select(fromHash,true),500);
-loadExternal();countVisit();
+loadExternal();countVisit();loadVersion();
 </script>
 </body>
 </html>

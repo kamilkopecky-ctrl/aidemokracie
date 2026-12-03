@@ -127,6 +127,8 @@ jobs:
       - name: Nahrání na server
         if: steps.cfg.outputs.ok == 'true'
         run: |
+          printf '{"version":"%s","commit":"%s","deployed":"%s"}\n' "$(tr -d '[:space:]' < VERSION)" "$(git rev-parse --short HEAD)" "$(TZ=Europe/Prague date -Iseconds)" > version.json
+          cat version.json
           lftp -c "source $LFTP_OPEN; mirror --reverse --verbose --no-perms --overwrite \
             --exclude ^\.git/ --exclude ^\.github/ --exclude-glob .git* \
             --exclude ^scripts/ --exclude ^src/ --exclude ^cache/ \

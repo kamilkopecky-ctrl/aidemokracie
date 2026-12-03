@@ -14,7 +14,11 @@ $job = (string)($_GET['job'] ?? $_POST['job'] ?? '');
 
 if (strlen($secret) < 32) { http_response_code(403); exit("Webový cron je vypnutý (chybí cron_key v api/config.php)\n"); }
 if (!hash_equals($secret, $key)) { usleep(500000); http_response_code(403); exit("Přístup odepřen\n"); }
-if (!isset($jobs[$job])) { http_response_code(400); exit("Neznámá úloha (job=collect nebo job=classify)\n"); }
+if ($job === 'status') {
+    header('Content-Type: application/json; charset=utf-8');
+    exit(json_encode(cron_status(), JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
+}
+if (!isset($jobs[$job])) { http_response_code(400); exit("Neznámá úloha (job=collect, job=classify nebo job=status)\n"); }
 
 // Zabrání souběžnému běhu téže úlohy (např. když hosting volá URL dřív, než předchozí běh doběhne).
 $lockDir = ROOT . '/cache';

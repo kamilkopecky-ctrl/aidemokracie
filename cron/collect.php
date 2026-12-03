@@ -21,3 +21,4 @@ foreach (config()['queries'] as [$q, $lang, $gl]) {
     usleep(700000);
 }
 echo "Nových kandidátů: $new\n";
+cron_mark('collect', ['new' => $new]);

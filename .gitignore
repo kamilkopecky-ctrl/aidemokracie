@@ -3,3 +3,4 @@ cache/*
 !cache/.htaccess
 data/backup-*.json
 data/*.tmp
+version.json

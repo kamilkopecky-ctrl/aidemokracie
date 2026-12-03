@@ -91,11 +91,21 @@ form.g{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
 form.g .w2{grid-column:span 2}form.g .w4{grid-column:span 4}input,select,textarea{font:inherit;background:#0b1220;color:#e6edf6;border:1px solid #2a3e57;padding:5px}textarea{min-height:58px}
 .btns{grid-column:span 4;display:flex;gap:8px}button{font:inherit;padding:6px 14px;cursor:pointer;border:1px solid #2a3e57;background:#1b2a44;color:#fff}button.ok{background:#3b1d63;border-color:#c084fc}
 .reason{font-size:12px;color:#fbbf24}
+.sys{margin:12px 20px 0;padding:8px 12px;border:1px solid #1f5136;background:#10261b;color:#cfe8da;border-radius:6px;font-size:13px}.sys.bad{border-color:#6b2730;background:#2a1416}.sys div{color:#fca5a5;margin-top:3px}
 </style>
 <header><b>AI a demokracie – redakce</b>
 <nav><?php foreach (['candidate' => 'Ke schválení', 'new' => 'Nezpracované', 'rejected_ai' => 'Zamítnuté AI', 'rejected' => 'Zamítnuté', 'published' => 'Zveřejněné'] as $k => $l): ?>
 <a href="?v=<?= $k ?>"<?= $view === $k ? ' style="font-weight:700;text-decoration:underline"' : '' ?>><?= $l ?> (<?= (int)($counts[$k] ?? 0) ?>)</a><?php endforeach; ?></nav>
 <a href="../" target="_blank">Web ↗</a><a href="?logout=1">Odhlásit</a></header>
+<?php $st = cron_status(); $ago = function ($iso) { if (!$iso) return 'nikdy'; $m = (int)round((time() - strtotime($iso)) / 60); return $m < 60 ? "před $m min" : ($m < 2880 ? 'před ' . round($m / 60) . ' h' : date('j. n. Y H:i', strtotime($iso))); }; ?>
+<div class="sys<?= $st['ok'] ? '' : ' bad' ?>">
+  <b><?= $st['ok'] ? '✓ Systém běží' : '⚠ Pozor' ?></b>
+  · Sběr: <?= $h($ago($st['runs']['collect']['at'] ?? null)) ?><?= isset($st['runs']['collect']['new']) ? ' (+' . (int)$st['runs']['collect']['new'] . ')' : '' ?>
+  · Třídění AI: <?= $h($ago($st['runs']['classify']['at'] ?? null)) ?><?= isset($st['runs']['classify']['processed']) ? ' (' . (int)$st['runs']['classify']['processed'] . ' zprac., ' . (int)$st['runs']['classify']['errors'] . ' chyb)' : '' ?>
+  · Model: <?= $h($st['config']['ai_model']) ?>
+  · Verze <?= $h($st['version']['version'] ?? '?') ?><?= !empty($st['version']['commit']) ? ' (' . $h($st['version']['commit']) . ')' : '' ?><?= !empty($st['version']['deployed']) ? ', nasazeno ' . $h(date('j. n. Y H:i', strtotime($st['version']['deployed']))) : '' ?>
+  <?php foreach ($st['warnings'] as $w): ?><div><?= $h($w) ?></div><?php endforeach; ?>
+</div>
 <?php if ($msg): ?><div class="msg"><?= $h($msg) ?></div><?php endif; ?>
 <main>
 <?php if (!$rows): ?><p>Nic tu není.</p><?php endif; ?>
