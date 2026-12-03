@@ -244,7 +244,7 @@ cs:{
   stamp:'Data k {d} · databáze se průběžně doplňuje',
   footData:'Zdroje: ověřovatelé faktů a média uvedená u případů; inspirace a srovnání: GMF Spitting Images, Political Deepfakes Incidents Database (Purdue), AI Incident Database, OECD AI Incidents Monitor.',
   instName:'Institut výzkumu a vzdělávání v oblasti digitálních technologií a kyberbezpečnosti',instFaculty:'Pedagogická fakulta Univerzity Palackého v Olomouci',
-  sister:'Atlas konfliktů ↗',visits:'Návštěvy',close:'Zavřít',updatedAt:'Web aktualizován',arcT:'Zahraniční vměšování',viewTable:'Tabulka',tblTitle:'Tabulka incidentů',tblHint:'řadíte kliknutím na záhlaví, detail otevřete kliknutím na řádek',theme:'Světlý / tmavý režim',featured:'Klíčové případy',featuredT:'Klíčový případ',tbl:{date:'Datum',country:'Země',name:'Případ',type:'Technika',purpose:'Účel',actor:'Aktér',cert:'Ověření',media:'Obr.'},mediaSrc:'Zdroj',mediaHint:'Ukázka manipulovaného obsahu – nejde o skutečný záznam.',
+  sister:'Atlas konfliktů ↗',visits:'Návštěvy',close:'Zavřít',illT:'Ilustrační foto',illHint:'Skutečná ilustrační fotografie – nejde o zmanipulovaný obsah.',updatedAt:'Web aktualizován',arcT:'Zahraniční vměšování',viewTable:'Tabulka',tblTitle:'Tabulka incidentů',tblHint:'řadíte kliknutím na záhlaví, detail otevřete kliknutím na řádek',theme:'Světlý / tmavý režim',featured:'Klíčové případy',featuredT:'Klíčový případ',tbl:{date:'Datum',country:'Země',name:'Případ',type:'Technika',purpose:'Účel',actor:'Aktér',cert:'Ověření',media:'Obr.'},mediaSrc:'Zdroj',mediaHint:'Ukázka manipulovaného obsahu – nejde o skutečný záznam.',
   dlErr:'Stažení se nepodařilo – v náhledu ho prohlížeč blokuje, na webu funguje.',globeErr:'Globus se nenačetl, zkontrolujte připojení k internetu.',
   csv:['id','datum','zeme','volby','nazev','technika','ucel','akter','prisouzeny_puvod','overeni','shrnuti','zdroje'],
 },
@@ -268,7 +268,7 @@ en:{
   stamp:'Data as of {d} · the database is continuously updated',
   footData:'Sources: fact-checkers and media listed with each case; inspiration and comparison: GMF Spitting Images, Political Deepfakes Incidents Database (Purdue), AI Incident Database, OECD AI Incidents Monitor.',
   instName:'Institute for Research and Education in Digital Technologies and Cybersecurity',instFaculty:'Faculty of Education, Palacký University Olomouc',
-  sister:'Conflict Atlas ↗',visits:'Visits',close:'Close',updatedAt:'Site updated',arcT:'Foreign interference',viewTable:'Table',tblTitle:'Incident table',tblHint:'click a header to sort, a row to open the detail',theme:'Light / dark mode',featured:'Key cases',featuredT:'Key case',tbl:{date:'Date',country:'Country',name:'Case',type:'Technique',purpose:'Purpose',actor:'Actor',cert:'Verification',media:'Img'},mediaSrc:'Source',mediaHint:'Example of manipulated content – not a genuine record.',
+  sister:'Conflict Atlas ↗',visits:'Visits',close:'Close',illT:'Illustrative photo',illHint:'Genuine illustrative photo – not manipulated content.',updatedAt:'Site updated',arcT:'Foreign interference',viewTable:'Table',tblTitle:'Incident table',tblHint:'click a header to sort, a row to open the detail',theme:'Light / dark mode',featured:'Key cases',featuredT:'Key case',tbl:{date:'Date',country:'Country',name:'Case',type:'Technique',purpose:'Purpose',actor:'Actor',cert:'Verification',media:'Img'},mediaSrc:'Source',mediaHint:'Example of manipulated content – not a genuine record.',
   dlErr:'Download failed – the preview blocks it; it works on the website.',globeErr:'The globe failed to load – check your internet connection.',
   csv:['id','date','country','election','name','technique','purpose','actor','attributed_origin','verification','summary','sources'],
 }};
@@ -477,10 +477,10 @@ function select(id,fly){
   $('#side').scrollTo({top:Math.max(0,d.offsetTop-12),behavior:'smooth'});
   if(fly)focusOn(c);else if(globe)globe.controls().autoRotate=false;
 }
-function mediaCap(m){return `${m.caption?safe(L(m.caption))+' · ':''}<b>${t('mediaSrc')}: ${safe(m.credit)}</b>`}
+function mediaCap(m){return `${m.kind==='illustration'?`<b>${t('illT')}</b> · `:''}${m.caption?safe(L(m.caption))+' · ':''}<b>${t('mediaSrc')}: ${safe(m.credit)}</b>`}
 function mediaHtml(c){const m=(c.media||[]).filter(x=>x&&x.src&&/^media\/[\w.-]+$/.test(x.src));if(!m.length)return '';
-  return `<div class="media">${m.map((x,i)=>`<figure><button type="button" data-media="${c.media.indexOf(x)}" title="${safe(t('mediaHint'))}"><img src="${safe(x.src)}" alt="${safe(x.caption?L(x.caption):L(c.name))}" loading="lazy"></button><figcaption>${mediaCap(x)}</figcaption></figure>`).join('')}</div>`}
-function openMedia(m){if(!m)return;const lb=$('#lightbox');lb.querySelector('img').src=m.src;lb.querySelector('img').alt=m.caption?L(m.caption):'';lb.querySelector('figcaption').innerHTML=mediaCap(m)+' · '+safe(t('mediaHint'));lb.classList.add('open')}
+  return `<div class="media">${m.map((x,i)=>`<figure><button type="button" data-media="${c.media.indexOf(x)}" title="${safe(t(x.kind==='illustration'?'illHint':'mediaHint'))}"><img src="${safe(x.src)}" alt="${safe(x.caption?L(x.caption):L(c.name))}" loading="lazy"></button><figcaption>${mediaCap(x)}</figcaption></figure>`).join('')}</div>`}
+function openMedia(m){if(!m)return;const lb=$('#lightbox');lb.querySelector('img').src=m.src;lb.querySelector('img').alt=m.caption?L(m.caption):'';lb.querySelector('figcaption').innerHTML=mediaCap(m)+' · '+safe(t(m.kind==='illustration'?'illHint':'mediaHint'));lb.classList.add('open')}
 function step(dir){const list=visible();if(!list.length)return;const i=list.findIndex(x=>x.id===state.selectedId);select(list[i<0?(dir>0?0:list.length-1):(i+dir+list.length)%list.length].id,true)}
 function setHash(){const u=new URL(location);u.hash=state.selectedId||'';u.searchParams.set('lang',state.lang);if(state.view!=='globe')u.searchParams.set('view',state.view);else u.searchParams.delete('view');if(state.theme==='light')u.searchParams.set('theme','light');else u.searchParams.delete('theme');history.replaceState(null,'',u)}
 

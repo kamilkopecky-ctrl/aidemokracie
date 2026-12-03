@@ -17,14 +17,14 @@ function ask_ai(string $system, string $user): string {
         $body = json_encode(['model' => $cfg['anthropic_model'], 'max_tokens' => 900, 'system' => $system,
             'messages' => [['role' => 'user', 'content' => $user]]], JSON_UNESCAPED_UNICODE);
         $res = http_request('https://api.anthropic.com/v1/messages',
-            ['x-api-key: ' . $cfg['anthropic_key'], 'anthropic-version: 2023-06-01', 'content-type: application/json'], $body, 60);
+            ['x-api-key: ' . $cfg['anthropic_key'], 'anthropic-version: 2023-06-01', 'content-type: application/json'], $body, 25);
         return json_decode((string)$res, true)['content'][0]['text'] ?? '';
     }
     $body = json_encode(['model' => $cfg['openai_model'], 'max_completion_tokens' => 2000,
         'response_format' => ['type' => 'json_object'],
         'messages' => [['role' => 'system', 'content' => $system], ['role' => 'user', 'content' => $user]]], JSON_UNESCAPED_UNICODE);
     $res = http_request('https://api.openai.com/v1/chat/completions',
-        ['Authorization: Bearer ' . $cfg['openai_key'], 'Content-Type: application/json'], $body, 90);
+        ['Authorization: Bearer ' . $cfg['openai_key'], 'Content-Type: application/json'], $body, 25);
     if ($res === null) error_log('aidemo: OpenAI API nevrátila odpověď (zkontrolujte klíč a název modelu)');
     return json_decode((string)$res, true)['choices'][0]['message']['content'] ?? '';
 }
@@ -48,8 +48,11 @@ TXT;
 $rows = $pdo->query("SELECT * FROM candidates WHERE status='new' ORDER BY fetched_at DESC LIMIT 40")->fetchAll();
 $upd = $pdo->prepare('UPDATE candidates SET status=?, ai_json=? WHERE id=?');
 $stat = ['processed' => 0, 'candidates' => 0, 'rejected' => 0, 'errors' => 0];
+$t0 = microtime(true);
+cron_mark('classify', ['running' => true] + $stat);
 foreach ($rows as $r) {
-    $page = http_request($r['url'], [], null, 15) ?? '';
+    if (microtime(true) - $t0 > cron_budget()) break;   // zbytek zpracuje příští běh
+    $page = http_request($r['url'], [], null, 8) ?? '';
     $desc = '';
     if (preg_match('/<meta[^>]+(?:name|property)=["\'](?:og:)?description["\'][^>]+content=["\']([^"\']{20,})/i', $page, $m)) $desc = html_entity_decode($m[1]);
     $user = "Existing cases (id | date | name):\n" . implode("\n", $existing) .
@@ -60,6 +63,9 @@ foreach ($rows as $r) {
     $upd->execute([$status, json_encode($j, JSON_UNESCAPED_UNICODE), $r['id']]);
     echo "{$r['id']}: $status – {$r['title']}\n";
     $stat['processed']++; $stat[$status === 'candidate' ? 'candidates' : 'rejected']++;
+    cron_mark('classify', ['running' => true] + $stat);
 }
+$stat['waiting'] = (int)$pdo->query("SELECT COUNT(*) FROM candidates WHERE status='new'")->fetchColumn();
+$stat['seconds'] = round(microtime(true) - $t0, 1);
 cron_mark('classify', $stat + ['model' => ($cfg['ai_provider'] ?? 'openai') === 'anthropic' ? ($cfg['anthropic_model'] ?? '') : ($cfg['openai_model'] ?? '')]);
 echo "Zpracováno: {$stat['processed']}, návrhů: {$stat['candidates']}, chyb AI: {$stat['errors']}\n";

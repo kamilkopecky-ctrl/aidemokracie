@@ -63,13 +63,18 @@ def insert_media(text: str, case_id: str, item: dict) -> str:
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("image", type=Path)
+    ap.add_argument("image", type=Path, nargs="?", help="obrázek (u --reuse se nezadává)")
     ap.add_argument("--case", required=True)
     ap.add_argument("--credit", required=True, help="odkud obrázek pochází, např. „AFP Fact Check“")
     ap.add_argument("--cs", help="popisek česky")
     ap.add_argument("--en", help="popisek anglicky")
-    ap.add_argument("--label", default="AI · MANIPULACE / MANIPULATED", help="štítek v rohu ('' = bez štítku)")
+    ap.add_argument("--kind", choices=["manipulated", "illustration"], default="manipulated",
+                    help="manipulated = ukázka podvrhu (štítek AI), illustration = skutečná ilustrační fotografie (bez štítku)")
+    ap.add_argument("--label", default=None, help="štítek v rohu ('' = bez štítku)")
+    ap.add_argument("--reuse", help="místo zpracování použít existující soubor media/…webp")
     a = ap.parse_args()
+    if a.label is None:
+        a.label = "" if a.kind == "illustration" else "AI · MANIPULACE / MANIPULATED"
     if bool(a.cs) != bool(a.en):
         raise SystemExit("Popisek zadejte česky i anglicky (--cs i --en), nebo vůbec")
 
@@ -79,13 +84,20 @@ def main():
     if not case:
         raise SystemExit(f"Případ {a.case} neexistuje")
     (ROOT / "media").mkdir(exist_ok=True)
-    n = len(case.get("media", [])) + 1
-    name = f"{a.case}-{n}.webp"
-    while (ROOT / "media" / name).exists():
-        n += 1; name = f"{a.case}-{n}.webp"
-    process(a.image, ROOT / "media" / name, a.label)
+    if a.reuse:
+        name = Path(a.reuse).name
+        if not (ROOT / "media" / name).is_file():
+            raise SystemExit(f"media/{name} neexistuje")
+    else:
+        n = len(case.get("media", [])) + 1
+        name = f"{a.case}-{n}.webp"
+        while (ROOT / "media" / name).exists():
+            n += 1; name = f"{a.case}-{n}.webp"
+        process(a.image, ROOT / "media" / name, a.label)
 
     item = {"src": f"media/{name}", "credit": a.credit}
+    if a.kind == "illustration":
+        item["kind"] = "illustration"
     if a.cs:
         item["caption"] = {"cs": a.cs, "en": a.en}
     new = insert_media(text, a.case, item)

@@ -17,6 +17,8 @@ return [
     // Tajný klíč pro spouštění cronu přes URL (cron/web.php), aspoň 32 znaků. Prázdný = webový cron vypnutý.
     // Vygenerujte:  php -r "echo bin2hex(random_bytes(24));"
     'cron_key' => '',
+    // Kolik sekund smí jeden běh cronu pracovat (hosting může dlouhé PHP běhy ukončit). Výchozí 25.
+    // 'cron_budget' => 25,
     // Vyhledávací dotazy pro sběr kandidátů: [dotaz, jazyk, země pro Google News]
     'queries' => [
         ['deepfake volby', 'cs', 'CZ'], ['deepfake politik', 'cs', 'CZ'], ['umělá inteligence předvolební kampaň', 'cs', 'CZ'],

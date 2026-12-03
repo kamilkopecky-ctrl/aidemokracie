@@ -25,6 +25,7 @@ for c in data["cases"]:
         assert re.fullmatch(r"media/[\w.-]+", m.get("src", "")), f"{c['id']}: media.src musí být media/<soubor>"
         assert (ROOT / m["src"]).is_file(), f"{c['id']}: chybí soubor {m['src']}"
         assert m.get("credit"), f"{c['id']}: media bez zdroje (credit)"
+        assert m.get("kind", "manipulated") in ("manipulated", "illustration"), f"{c['id']}: media.kind"
         if "caption" in m:
             assert m["caption"].get("cs") and m["caption"].get("en"), f"{c['id']}: media.caption cs/en"
 

@@ -57,6 +57,8 @@ function app_salt(): string {
 }
 
 // ── Stav cronu (zapisují cron/collect.php a cron/classify.php, čte admin a cron/web.php?job=status) ──
+// Kolik sekund smí jeden běh cronu pracovat (hosting může PHP ukončit dřív, než skript doběhne).
+function cron_budget(): float { return (float)(config()['cron_budget'] ?? 25); }
 function cron_mark(string $job, array $info): void {
     $dir = ROOT . '/cache';
     if (!is_dir($dir)) @mkdir($dir, 0775, true);
@@ -74,6 +76,7 @@ function cron_status(): array {
     $runs = read_json('cache/cron-status.json') ?? [];
     $cfg = config();
     $out = ['now' => date('c'), 'version' => app_version(), 'runs' => $runs,
+            'php' => ['version' => PHP_VERSION, 'max_execution_time' => ini_get('max_execution_time'), 'budget_s' => cron_budget()],
             'config' => ['cron_key' => strlen((string)($cfg['cron_key'] ?? '')) >= 32,
                          'ai_provider' => $cfg['ai_provider'] ?? 'openai',
                          'ai_key' => (($cfg['ai_provider'] ?? 'openai') === 'anthropic' ? !empty($cfg['anthropic_key']) : !empty($cfg['openai_key'])),
@@ -92,6 +95,8 @@ function cron_status(): array {
     elseif ($age('collect') > 4) $warn[] = sprintf('Sběr neproběhl %.0f h (má každé 3 h).', $age('collect'));
     if ($age('classify') === null) $warn[] = 'Třídění (classify) ještě nikdy neproběhlo.';
     elseif ($age('classify') > 2) $warn[] = sprintf('Třídění neproběhlo %.0f h (má každou hodinu).', $age('classify'));
+    foreach (['collect', 'classify'] as $j) if (!empty($runs[$j]['running']) && $age($j) !== null && $age($j) > 0.2)
+        $warn[] = "Poslední běh $j se nedokončil (nejspíš ho ukončil časový limit hostingu).";
     if (!empty($runs['classify']['errors'])) $warn[] = 'Poslední třídění mělo chyby AI: ' . (int)$runs['classify']['errors'] . ' (zkontrolujte klíč a model).';
     if (!$out['config']['ai_key']) $warn[] = 'Chybí klíč k AI v api/config.php.';
     if (!$out['db']) $warn[] = 'Nepodařilo se připojit k databázi.';
