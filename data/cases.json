@@ -51,6 +51,7 @@
      "election":{"cs":"Primárky v New Hampshire 2024","en":"New Hampshire primary 2024"},
      "name":{"cs":"USA: robocall s klonovaným hlasem Joea Bidena","en":"US: robocall with cloned Joe Biden voice"},
      "summary":{"cs":"Tisíce voličů dostaly telefonát s AI hlasem prezidenta Bidena, který je odrazoval od účasti v primárkách. Politický konzultant Steve Kramer dostal pokutu 6 milionů dolarů, trestně byl ale zproštěn.","en":"Thousands of voters received a call with an AI Biden voice discouraging them from voting in the primary. Political consultant Steve Kramer was fined $6 million but acquitted of criminal charges."},
+     "media":[{"src":"media/us-2024-robocall-1.webp","credit":"Bílý dům, oficiální portrét 2021 (volné dílo)","kind":"illustration","caption":{"cs":"Joe Biden, oficiální prezidentský portrét","en":"Joe Biden, official presidential portrait"}}],
      "sources":[["Arizona Capitol Times","http://azcapitoltimes.com/news/2026/07/21/state-ai-deepfake-laws-face-first-big-test-in-2026-midterm-elections/"],["Wikipedia","https://en.wikipedia.org/wiki/2024_New_Hampshire_Democratic_presidential_primary"]]},
     {"id":"us-2024-black-voters","featured":true,"date":"2024-03-04","country":"us","lat":27.95,"lng":-82.46,"type":"image","purpose":"campaign","actor":"individual","certainty":"confirmed",
      "election":{"cs":"Prezidentské volby v USA 2024","en":"US presidential election 2024"},
