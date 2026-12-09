@@ -330,6 +330,19 @@ input[type=range]{flex:1;accent-color:var(--accent)}
 #globeCanvas{z-index:0;isolation:isolate}
 .clabel{pointer-events:none;transform:translate(-50%,-50%);white-space:nowrap;font-weight:600;letter-spacing:.02em;color:#fffd;text-shadow:0 0 3px #000,0 0 6px #000a;transition:opacity .25s}
 .clabel.pol{color:#1a2433d9;text-shadow:0 0 3px #fff9;font-weight:600}
+/* ── Legenda a kartodiagram ── */
+.legend .dot{width:10px;height:10px;border-radius:50%;background:var(--c);flex:none;box-shadow:0 0 0 1.5px #fff6}
+.legend .arcl{width:16px;height:0;border-top:2px dashed #ff6b8b;flex:none}
+.mmode{display:flex;margin-bottom:8px;border:1px solid var(--line2);border-radius:6px;overflow:hidden}
+.mmode button{flex:1;border:0;background:none;color:var(--muted);font:600 10.5px var(--fd);letter-spacing:.06em;text-transform:uppercase;padding:5px 6px;cursor:pointer}
+.mmode button.on{background:var(--accent);color:#fff}
+.legend-prop{display:flex;align-items:flex-end;gap:10px;padding:2px 0 4px}
+.legend-prop span{display:flex;flex-direction:column;align-items:center;gap:2px}
+.legend-prop circle{fill:#a855f7;fill-opacity:.75;stroke:#fff;stroke-width:1}
+.legend-prop em{font-style:normal;font-size:10.5px;color:var(--muted)}
+.note0{font-size:11px;color:var(--muted)}
+#flatMap g.cd circle{fill-opacity:.78;stroke:#fff}
+#flatMap g.cd text{fill:#fff;font-weight:700;text-anchor:middle;pointer-events:none;paint-order:stroke;stroke:#0006}
 /* ── Větší popisky případů ── */
 .legend .sq.area{border-radius:2px;width:14px;height:10px;box-shadow:none;opacity:.85}
 #flatMap .lbl.sel{font-weight:700}
@@ -622,7 +635,7 @@ cs:{
   stamp:'Data k {d} · databáze se průběžně doplňuje',
   footData:'Zdroje: ověřovatelé faktů a média uvedená u případů; inspirace a srovnání: GMF Spitting Images, Political Deepfakes Incidents Database (Purdue), AI Incident Database, OECD AI Incidents Monitor.',
   instName:'Institut výzkumu a vzdělávání v oblasti digitálních technologií a kyberbezpečnosti',instFaculty:'Pedagogická fakulta Univerzity Palackého v Olomouci',
-  sister:'Atlas konfliktů ↗',visits:'Návštěvy',close:'Zavřít',layersL:'Vrstvy',elLayer:'Volební deepfaky',rotateStop:'Zastavit otáčení (R)',rotateStart:'Spustit otáčení (R)',warLayer:'Válečné deepfaky',warHint:'Skrytá vrstva: deepfaky spojené s válkami a ozbrojenými konflikty (nejsou součástí volebních statistik).',warBadge:'Válka',conflict:'Konflikt',gstyle:'Vzhled globu',gsTitle:'Vzhled globu',gsNames:{night:'Noc',day:'Den',dark:'Tmavý',political:'Politická mapa'},gsLabels:'Názvy zemí',gsAtmo:'Atmosféra',cloudBtn:'Jak AI manipuluje',cloudTitle:'Jak AI manipuluje volby',cloudNote:'Taktiky z jednotlivých případů v databázi. Velikost = počet případů, kliknutím je vyfiltrujete.',selTag:'Taktika',tagsL:'Taktiky',selCase:'Vybráno',selQuery:'Hledání',selPeriod:'Období',selClearAll:'Zrušit vše',selHint:'Zrušit (Esc)',illT:'Ilustrační foto',illHint:'Skutečná ilustrační fotografie – nejde o zmanipulovaný obsah.',updatedAt:'Web aktualizován',arcT:'Zahraniční vměšování',viewTable:'Tabulka',tblTitle:'Tabulka incidentů',tblHint:'řadíte kliknutím na záhlaví, detail otevřete kliknutím na řádek',theme:'Světlý / tmavý režim',featured:'Klíčové případy',featuredT:'Klíčový případ',tbl:{date:'Datum',country:'Země',name:'Případ',type:'Technika',purpose:'Účel',actor:'Aktér',cert:'Ověření',media:'Obr.'},mediaSrc:'Zdroj',mediaHint:'Ukázka manipulovaného obsahu – nejde o skutečný záznam.',
+  sister:'Atlas konfliktů ↗',visits:'Návštěvy',close:'Zavřít',mmCases:'Případy',mmCounts:'Počty v zemích',legendProp:'počet doložených případů v zemi (plocha kroužku)',legendArcShort:'zahraniční vměšování (původ → cíl)',layersL:'Vrstvy',elLayer:'Volební deepfaky',rotateStop:'Zastavit otáčení (R)',rotateStart:'Spustit otáčení (R)',warLayer:'Válečné deepfaky',warHint:'Skrytá vrstva: deepfaky spojené s válkami a ozbrojenými konflikty (nejsou součástí volebních statistik).',warBadge:'Válka',conflict:'Konflikt',gstyle:'Vzhled globu',gsTitle:'Vzhled globu',gsNames:{night:'Noc',day:'Den',dark:'Tmavý',political:'Politická mapa'},gsLabels:'Názvy zemí',gsAtmo:'Atmosféra',cloudBtn:'Jak AI manipuluje',cloudTitle:'Jak AI manipuluje volby',cloudNote:'Taktiky z jednotlivých případů v databázi. Velikost = počet případů, kliknutím je vyfiltrujete.',selTag:'Taktika',tagsL:'Taktiky',selCase:'Vybráno',selQuery:'Hledání',selPeriod:'Období',selClearAll:'Zrušit vše',selHint:'Zrušit (Esc)',illT:'Ilustrační foto',illHint:'Skutečná ilustrační fotografie – nejde o zmanipulovaný obsah.',updatedAt:'Web aktualizován',arcT:'Zahraniční vměšování',viewTable:'Tabulka',tblTitle:'Tabulka incidentů',tblHint:'řadíte kliknutím na záhlaví, detail otevřete kliknutím na řádek',theme:'Světlý / tmavý režim',featured:'Klíčové případy',featuredT:'Klíčový případ',tbl:{date:'Datum',country:'Země',name:'Případ',type:'Technika',purpose:'Účel',actor:'Aktér',cert:'Ověření',media:'Obr.'},mediaSrc:'Zdroj',mediaHint:'Ukázka manipulovaného obsahu – nejde o skutečný záznam.',
   dlErr:'Stažení se nepodařilo – v náhledu ho prohlížeč blokuje, na webu funguje.',globeErr:'Globus se nenačetl, zkontrolujte připojení k internetu.',
   csv:['id','datum','zeme','volby','nazev','technika','ucel','akter','prisouzeny_puvod','overeni','shrnuti','zdroje'],
 },
@@ -646,7 +659,7 @@ en:{
   stamp:'Data as of {d} · the database is continuously updated',
   footData:'Sources: fact-checkers and media listed with each case; inspiration and comparison: GMF Spitting Images, Political Deepfakes Incidents Database (Purdue), AI Incident Database, OECD AI Incidents Monitor.',
   instName:'Institute for Research and Education in Digital Technologies and Cybersecurity',instFaculty:'Faculty of Education, Palacký University Olomouc',
-  sister:'Conflict Atlas ↗',visits:'Visits',close:'Close',layersL:'Layers',elLayer:'Election deepfakes',rotateStop:'Stop rotation (R)',rotateStart:'Start rotation (R)',warLayer:'War deepfakes',warHint:'Hidden layer: deepfakes linked to wars and armed conflicts (not part of election statistics).',warBadge:'War',conflict:'Conflict',gstyle:'Globe style',gsTitle:'Globe style',gsNames:{night:'Night',day:'Day',dark:'Dark',political:'Political map'},gsLabels:'Country names',gsAtmo:'Atmosphere',cloudBtn:'How AI manipulates',cloudTitle:'How AI manipulates elections',cloudNote:'Tactics found in the cases in the database. Size = number of cases; click to filter.',selTag:'Tactic',tagsL:'Tactics',selCase:'Selected',selQuery:'Search',selPeriod:'Period',selClearAll:'Clear all',selHint:'Clear (Esc)',illT:'Illustrative photo',illHint:'Genuine illustrative photo – not manipulated content.',updatedAt:'Site updated',arcT:'Foreign interference',viewTable:'Table',tblTitle:'Incident table',tblHint:'click a header to sort, a row to open the detail',theme:'Light / dark mode',featured:'Key cases',featuredT:'Key case',tbl:{date:'Date',country:'Country',name:'Case',type:'Technique',purpose:'Purpose',actor:'Actor',cert:'Verification',media:'Img'},mediaSrc:'Source',mediaHint:'Example of manipulated content – not a genuine record.',
+  sister:'Conflict Atlas ↗',visits:'Visits',close:'Close',mmCases:'Cases',mmCounts:'Counts by country',legendProp:'documented cases per country (circle area)',legendArcShort:'foreign interference (origin → target)',layersL:'Layers',elLayer:'Election deepfakes',rotateStop:'Stop rotation (R)',rotateStart:'Start rotation (R)',warLayer:'War deepfakes',warHint:'Hidden layer: deepfakes linked to wars and armed conflicts (not part of election statistics).',warBadge:'War',conflict:'Conflict',gstyle:'Globe style',gsTitle:'Globe style',gsNames:{night:'Night',day:'Day',dark:'Dark',political:'Political map'},gsLabels:'Country names',gsAtmo:'Atmosphere',cloudBtn:'How AI manipulates',cloudTitle:'How AI manipulates elections',cloudNote:'Tactics found in the cases in the database. Size = number of cases; click to filter.',selTag:'Tactic',tagsL:'Tactics',selCase:'Selected',selQuery:'Search',selPeriod:'Period',selClearAll:'Clear all',selHint:'Clear (Esc)',illT:'Illustrative photo',illHint:'Genuine illustrative photo – not manipulated content.',updatedAt:'Site updated',arcT:'Foreign interference',viewTable:'Table',tblTitle:'Incident table',tblHint:'click a header to sort, a row to open the detail',theme:'Light / dark mode',featured:'Key cases',featuredT:'Key case',tbl:{date:'Date',country:'Country',name:'Case',type:'Technique',purpose:'Purpose',actor:'Actor',cert:'Verification',media:'Img'},mediaSrc:'Source',mediaHint:'Example of manipulated content – not a genuine record.',
   dlErr:'Download failed – the preview blocks it; it works on the website.',globeErr:'The globe failed to load – check your internet connection.',
   csv:['id','date','country','election','name','technique','purpose','actor','attributed_origin','verification','summary','sources'],
 }};
@@ -726,7 +739,7 @@ const TACTICS=(()=>{try{return JSON.parse(document.getElementById('embedded-tact
 const WAR=(()=>{try{return JSON.parse(document.getElementById('embedded-war').textContent).cases.map(c=>({...c,war:true}))}catch(e){return []}})();
 const WAR_RED='#ff2d2d';
 const tagL=k=>TACTICS[k]?.[state.lang]||TACTICS[k]?.cs||k;
-const state={elections:true,war:false,gs:{style:null,labels:true,atmo:true},tag:null,theme:'dark',tsort:{k:'date',dir:-1},lang:'cs',view:'globe',type:'all',purpose:'all',actor:'all',query:'',sort:'newest',selectedId:null,upTo:null,quarter:null,autoRotate:true,touring:false};
+const state={mapMode:'cases',elections:true,war:false,gs:{style:null,labels:true,atmo:true},tag:null,theme:'dark',tsort:{k:'date',dir:-1},lang:'cs',view:'globe',type:'all',purpose:'all',actor:'all',query:'',sort:'newest',selectedId:null,upTo:null,quarter:null,autoRotate:true,touring:false};
 let globe=null,countryFeatures=[],flat=null,flatFeatures=null,tourTimer=null,playTimer=null,QUARTERS=[];
 
 /* ═════════════ POMOCNÉ ═════════════ */
@@ -782,8 +795,14 @@ function chipRow(id,label,keys,dict,key){
   $(id).querySelectorAll('button').forEach(b=>b.onclick=()=>{state[key]=b.dataset.k;chipRow(id,label,keys,dict,key);render()});
 }
 function renderLegend(){
-  $('#legend').innerHTML=TYPES.map(k=>`<div class="legend-row"><i class="sq" style="--c:${TCOL[k]}"></i>${t('type')[k]}</div>`).join('')+`<div class="legend-row"><i class="sq area" style="--c:${hitFill()}"></i>${t('legendCountries')}</div>${state.war?`<div class="legend-row"><i class="sq area" style="--c:${hitFillWar()}"></i>${t('legendWarCountries')}</div>`:''}<div class="note">${t('legendArc')}</div><div class="layers"><b>${t('layersL')}</b><label class="warsw elsw"><input type="checkbox" id="elToggle" ${state.elections?'checked':''}><i></i>${t('elLayer')} <small>${DATA.cases.length}</small></label><label class="warsw" title="${safe(t('warHint'))}"><input type="checkbox" id="warToggle" ${state.war?'checked':''}><i></i>${t('warLayer')} <small>${WAR.length}</small></label></div>`;
+  const counts=state.mapMode==='counts'&&state.view==='map';
+  const mode=state.view==='map'?`<div class="mmode" role="group"><button data-mm="cases" class="${!counts?'on':''}">${t('mmCases')}</button><button data-mm="counts" class="${counts?'on':''}">${t('mmCounts')}</button></div>`:'';
+  $('#legend').innerHTML=mode+(counts
+    ?`<div class="legend-prop">${[1,5,10].map(n=>`<span><svg width="${2*CR(n)+2}" height="${2*CR(10)+2}"><circle cx="${CR(n)+1}" cy="${2*CR(10)+1-CR(n)}" r="${CR(n)}"/></svg><em>${n}</em></span>`).join('')}</div><div class="legend-row note0">${t('legendProp')}</div>${state.war?`<div class="legend-row"><i class="dot" style="--c:${WAR_RED}"></i>${t('legendWarCountries')}</div>`:''}`
+    :TYPES.map(k=>`<div class="legend-row"><i class="dot" style="--c:${TCOL[k]}"></i>${t('type')[k]}</div>`).join('')+(state.war?`<div class="legend-row"><i class="dot" style="--c:${WAR_RED}"></i>${t('warLayer')}</div>`:'')+`<div class="legend-row"><i class="sq area" style="--c:${hitFill()}"></i>${t('legendCountries')}</div>${state.war?`<div class="legend-row"><i class="sq area" style="--c:${hitFillWar()}"></i>${t('legendWarCountries')}</div>`:''}`)
+    +`<div class="legend-row" title="${safe(t('legendArc'))}"><i class="arcl"></i>${t('legendArcShort')}</div>`+`<div class="layers"><b>${t('layersL')}</b><label class="warsw elsw"><input type="checkbox" id="elToggle" ${state.elections?'checked':''}><i></i>${t('elLayer')} <small>${DATA.cases.length}</small></label><label class="warsw" title="${safe(t('warHint'))}"><input type="checkbox" id="warToggle" ${state.war?'checked':''}><i></i>${t('warLayer')} <small>${WAR.length}</small></label></div>`;
   $('#warToggle').onchange=e=>setWar(e.target.checked);$('#elToggle').onchange=e=>setElections(e.target.checked);
+  document.querySelectorAll('[data-mm]').forEach(b=>b.onclick=()=>{state.mapMode=b.dataset.mm;renderLegend();savePrefs();setHash();updateViz()});
 }
 function applyLang(){
   if($('#rotate'))$('#rotate').title=t(state.autoRotate?'rotateStop':'rotateStart');
@@ -914,7 +933,7 @@ function mediaHtml(c){const m=(c.media||[]).filter(x=>x&&x.src&&/^media\/[\w.-]+
   return `<div class="media">${m.map((x,i)=>`<figure><button type="button" data-media="${c.media.indexOf(x)}" title="${safe(t(x.kind==='illustration'?'illHint':'mediaHint'))}"><img src="${safe(x.src)}" alt="${safe(x.caption?L(x.caption):L(c.name))}" loading="lazy"></button><figcaption>${mediaCap(x)}</figcaption></figure>`).join('')}</div>`}
 function openMedia(m){if(!m)return;const lb=$('#lightbox');lb.querySelector('img').src=m.src;lb.querySelector('img').alt=m.caption?L(m.caption):'';lb.querySelector('figcaption').innerHTML=mediaCap(m)+' · '+safe(t(m.kind==='illustration'?'illHint':'mediaHint'));lb.classList.add('open')}
 function step(dir){const list=visible();if(!list.length)return;const i=list.findIndex(x=>x.id===state.selectedId);select(list[i<0?(dir>0?0:list.length-1):(i+dir+list.length)%list.length].id,true)}
-function setHash(){const u=new URL(location);u.hash=state.selectedId||'';u.searchParams.set('lang',state.lang);if(state.view!=='globe')u.searchParams.set('view',state.view);else u.searchParams.delete('view');if(state.theme==='light')u.searchParams.set('theme','light');else u.searchParams.delete('theme');if(state.gs.style)u.searchParams.set('globe',state.gs.style);else u.searchParams.delete('globe');if(state.war)u.searchParams.set('war','1');else u.searchParams.delete('war');if(!state.elections)u.searchParams.set('elections','0');else u.searchParams.delete('elections');history.replaceState(null,'',u)}
+function setHash(){const u=new URL(location);u.hash=state.selectedId||'';u.searchParams.set('lang',state.lang);if(state.view!=='globe')u.searchParams.set('view',state.view);else u.searchParams.delete('view');if(state.theme==='light')u.searchParams.set('theme','light');else u.searchParams.delete('theme');if(state.gs.style)u.searchParams.set('globe',state.gs.style);else u.searchParams.delete('globe');if(state.war)u.searchParams.set('war','1');else u.searchParams.delete('war');if(!state.elections)u.searchParams.set('elections','0');else u.searchParams.delete('elections');if(state.view==='map'&&state.mapMode==='counts')u.searchParams.set('mode','counts');else u.searchParams.delete('mode');history.replaceState(null,'',u)}
 
 /* ═════════════ STAŽENÍ ═════════════ */
 function downloadBlob(name,text,type){try{const b=new Blob([text],{type});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}catch(e){toast(t('dlErr'))}}
@@ -1038,7 +1057,9 @@ function initFlat(){
 function flatResize(){if(!flat)return;const el=$('#flatMap'),w=el.clientWidth,h=el.clientHeight;if(!w||!h)return;flat.w=w;flat.h=h;flat.svg.attr('viewBox',`0 0 ${w} ${h}`);
   flat.proj.fitExtent([[10,10],[w-10,h-90]],{type:'Sphere'});flat.g.select('.sphere').datum({type:'Sphere'}).attr('d',flat.path);flat.g.select('.grat').datum(d3.geoGraticule10()).attr('d',flat.path);
   flat.zoom.translateExtent([[-w*.2,-h*.2],[w*1.2,h*1.2]]);renderFlat()}
+const CR=n=>6*Math.sqrt(n);   // poloměr ~ odmocnina → plocha úměrná počtu
 function scaleMarks(){if(!flat)return;const k=flat.k;
+  flat.marks.selectAll('g.cd circle').attr('r',d=>d.r/k).attr('stroke-width',1.2/k);flat.marks.selectAll('g.cd text').style('font-size',d=>Math.max(9,Math.min(15,7+d.r*.3))/k+'px').attr('dy',d=>Math.max(9,Math.min(15,7+d.r*.3))*.35/k).style('stroke-width',2/k+'px');
   flat.marks.selectAll('circle.mk').attr('r',d=>d.r/k);flat.marks.selectAll('.pulse').attr('r',14/k);
   flat.labels.selectAll('text').style('font-size',(14/k)+'px').style('stroke-width',(3/k)+'px').attr('x',d=>d.x+8/k).attr('y',d=>d.y+4/k)}
 // Popisky na mapě: vybraný případ vždy; ostatní až při větším přiblížení a jen tam, kde se nepřekrývají.
@@ -1055,13 +1076,22 @@ function renderFlatLabels(){if(!flat||!flat.marksData)return;const k=flat.k,sel=
 function renderFlat(){
   if(!flat||state.view!=='map')return;const data=visible(),sel=state.selectedId,cc=countryCounts(),wo=warOnly(),P=flat.proj;
   flat.land.selectAll('path').data(flatFeatures||countryFeatures,f=>f.id).join('path').attr('class',f=>'land'+(cc.get(f.id)?' hit':'')).attr('d',flat.path)
-    .style('fill',f=>{const n=cc.get(f.id);return n?(wo.has(f.id)?hitFillWar():hitFill()):(state.theme==='light'?'#ffffff':'#16293f')}).style('stroke',f=>cc.get(f.id)?(wo.has(f.id)?(state.theme==='light'?'#dc2626':'#ff8a8a'):state.theme==='light'?'#9333ea':'#f0abfc'):(state.theme==='light'?'#a9b8ca':'#5d7da3'))
+    .style('fill',f=>{const n=state.mapMode==='counts'?0:cc.get(f.id);return n?(wo.has(f.id)?hitFillWar():hitFill()):(state.theme==='light'?'#ffffff':'#16293f')}).style('stroke',f=>state.mapMode!=='counts'&&cc.get(f.id)?(wo.has(f.id)?(state.theme==='light'?'#dc2626':'#ff8a8a'):state.theme==='light'?'#9333ea':'#f0abfc'):(state.theme==='light'?'#a9b8ca':'#5d7da3'))
     .on('mousemove',(e,f)=>{const n=cc.get(f.id);if(!n)return showTip(null);tipAt(e,countryTip(f,n))}).on('mouseleave',()=>showTip(null))
     .on('click',(e,f)=>{e.stopPropagation();const list=visible().filter(c=>ISO2NUM[c.country]===f.id);if(!list.length){if(state.selectedId)select(null,false);return}if(list.length===1)select(state.selectedId===list[0].id?null:list[0].id,false);else if(list.length){state.query=countryName(list[0].country);$('#search').value=state.query;setSide(true);render()}});
   const arcs=arcsFor(data).map(a=>{const s=P([a.sLng,a.sLat]),e=P([a.eLng,a.eLat]);const mx=(s[0]+e[0])/2,my=(s[1]+e[1])/2,dx=e[0]-s[0],dy=e[1]-s[1],d=Math.hypot(dx,dy);return {...a,d:`M${s[0]},${s[1]} Q${mx+dy*.25},${my-dx*.25-d*.08} ${e[0]},${e[1]}`}});
   flat.arcs.selectAll('path').data(arcs).join('path').attr('class','arc').attr('d',a=>a.d).attr('stroke','#ff6b8b').style('cursor','pointer')
     .on('mousemove',(e,a)=>tipAt(e,arcTip(a.c))).on('mouseleave',()=>showTip(null)).on('click',(e,a)=>{e.stopPropagation();select(a.c.id,false)});
-  const marks=data.map(c=>{const p=P([posOf(c)[1],posOf(c)[0]]);return {c,x:p[0],y:p[1],r:c.id===sel?8:c.featured?7:5.5}});
+  const counts=state.mapMode==='counts';
+  const marks=counts?[]:data.map(c=>{const p=P([posOf(c)[1],posOf(c)[0]]);return {c,x:p[0],y:p[1],r:c.id===sel?8:c.featured?7:5.5}});
+  // Kartodiagram: kroužek v zemi, plocha kroužku úměrná počtu doložených případů
+  const byC=new Map();if(counts)data.forEach(c=>{const p=P([posOf(c)[1],posOf(c)[0]]),o=byC.get(c.country)||{cc:c.country,n:0,x:0,y:0,war:0};o.n++;o.x+=p[0];o.y+=p[1];if(c.war)o.war++;byC.set(c.country,o)});
+  const dots=[...byC.values()].map(o=>({...o,x:o.x/o.n,y:o.y/o.n,r:CR(o.n)})).sort((a,b)=>b.n-a.n);
+  const cg=flat.marks.selectAll('g.cd').data(dots,d=>d.cc).join(en=>{const g=en.append('g').attr('class','cd');g.append('circle');g.append('text');return g});
+  cg.attr('transform',d=>`translate(${d.x},${d.y})`).style('cursor','pointer')
+    .on('mousemove',(e,d)=>tipAt(e,`<div class="tooltip"><b>${flagImg(d.cc,18)} ${safe(countryName(d.cc))}</b><br><small>${plural(d.n,W.cases)}${d.war?` (${t('warBadge')}: ${d.war})`:''}</small></div>`)).on('mouseleave',()=>showTip(null))
+    .on('click',(e,d)=>{e.stopPropagation();state.query=countryName(d.cc);$('#search').value=state.query;setSide(true);render()});
+  cg.select('circle').attr('fill',d=>d.war===d.n?WAR_RED:'#a855f7');cg.select('text').text(d=>d.n);
   flat.marks.selectAll('circle.pulse').data(marks.filter(m=>m.c.id===sel),m=>m.c.id).join('circle').attr('class','pulse').attr('cx',m=>m.x).attr('cy',m=>m.y).attr('stroke',m=>colOf(m.c));
   flat.marks.selectAll('circle.mk').data(marks,m=>m.c.id).join('circle').attr('class',m=>'mk'+(m.c.id===sel?' sel':'')+(m.c.featured?' feat':'')).attr('cx',m=>m.x).attr('cy',m=>m.y).attr('fill',m=>colOf(m.c))
     .on('click',(e,m)=>{e.stopPropagation();select(state.selectedId===m.c.id?null:m.c.id,false)}).on('mousemove',(e,m)=>tipAt(e,tipHtml(m.c))).on('mouseleave',()=>showTip(null));
@@ -1090,15 +1120,15 @@ function togglePlay(){
     i++;if(i>=dates.length){clearInterval(playTimer);playTimer=null;$('#play').textContent='▶';setTimeout(()=>{document.body.classList.remove('playing');state.upTo=null;render()},2200)}};
   tick();playTimer=setInterval(tick,1400);
 }
-function savePrefs(){try{localStorage.setItem('aidemo-prefs',JSON.stringify({lang:state.lang,view:state.view,theme:state.theme,gs:state.gs,war:state.war,elections:state.elections,rotate:state.autoRotate}))}catch(e){}}
+function savePrefs(){try{localStorage.setItem('aidemo-prefs',JSON.stringify({mapMode:state.mapMode,lang:state.lang,view:state.view,theme:state.theme,gs:state.gs,war:state.war,elections:state.elections,rotate:state.autoRotate}))}catch(e){}}
 function applyTheme(){const light=state.theme==='light';document.documentElement.dataset.theme=state.theme;
   const b=$('#themeBtn');b.textContent=light?'☾':'☀';b.setAttribute('aria-pressed',light);
   document.querySelector('meta[name=theme-color]')?.setAttribute('content',light?'#eef2f7':'#060c16');
   applyGlobeStyle();renderLegend();
   updateViz()}
 function loadPrefs(){let s=null;try{s=JSON.parse(localStorage.getItem('aidemo-prefs')||'null')}catch(e){}
-  if(s){if(T[s.lang])state.lang=s.lang;if(['map','table'].includes(s.view))state.view=s.view;if(s.theme==='light')state.theme='light';if(s.gs&&typeof s.gs==='object')state.gs={...state.gs,...s.gs};if(state.gs.style&&!GSTYLES_KEYS.includes(state.gs.style))state.gs.style=null;if(s.war===true)state.war=true;if(s.rotate===false)state.autoRotate=false;if(s.elections===false)state.elections=false}else if(!/^(cs|sk)/.test(navigator.language||'cs'))state.lang='en';
-  const q=new URLSearchParams(location.search);if(T[q.get('lang')])state.lang=q.get('lang');if(['map','table'].includes(q.get('view')))state.view=q.get('view');if(['light','dark'].includes(q.get('theme')))state.theme=q.get('theme');if(GSTYLES_KEYS.includes(q.get('globe')))state.gs.style=q.get('globe');if(q.get('war')==='1')state.war=true;if(q.get('elections')==='0')state.elections=false;if(location.hash.startsWith('#war-'))state.war=true}
+  if(s){if(T[s.lang])state.lang=s.lang;if(['map','table'].includes(s.view))state.view=s.view;if(s.theme==='light')state.theme='light';if(s.gs&&typeof s.gs==='object')state.gs={...state.gs,...s.gs};if(state.gs.style&&!GSTYLES_KEYS.includes(state.gs.style))state.gs.style=null;if(s.war===true)state.war=true;if(s.rotate===false)state.autoRotate=false;if(s.elections===false)state.elections=false;if(s.mapMode==='counts')state.mapMode='counts'}else if(!/^(cs|sk)/.test(navigator.language||'cs'))state.lang='en';
+  const q=new URLSearchParams(location.search);if(T[q.get('lang')])state.lang=q.get('lang');if(['map','table'].includes(q.get('view')))state.view=q.get('view');if(['light','dark'].includes(q.get('theme')))state.theme=q.get('theme');if(GSTYLES_KEYS.includes(q.get('globe')))state.gs.style=q.get('globe');if(q.get('war')==='1')state.war=true;if(q.get('elections')==='0')state.elections=false;if(q.get('mode')==='counts')state.mapMode='counts';if(location.hash.startsWith('#war-'))state.war=true}
 const visits={v:null};
 async function countVisit(){if(location.protocol==='file:')return;try{const r=await fetch(CONFIG.api+'visit.php',{method:'POST'});if(!r.ok)return;const j=await r.json();if(j&&j.total!=null){visits.v=num(j.total);document.querySelectorAll('.visitCount').forEach(b=>b.textContent=visits.v)}}catch(e){}}
 async function loadExternal(){if(location.protocol==='file:')return;
